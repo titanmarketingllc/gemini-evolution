@@ -5,74 +5,55 @@ import { Toaster } from 'sonner'
 import './globals.css'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
-import { MobileBottomBar } from '@/components/layout/mobile-bottom-bar'
-import { SignupModalProvider } from '@/components/signup/signup-modal-provider'
-import { AudioPlayerProvider } from '@/components/audio/audio-player-provider'
+import { artist, liveProfiles, SITE_URL } from '@/lib/site'
 
-const playfair = Playfair_Display({
-  subsets: ['latin'],
-  variable: '--font-playfair',
-  display: 'swap',
-})
+const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-playfair', display: 'swap' })
+const dmSans = DM_Sans({ subsets: ['latin'], variable: '--font-dm-sans', display: 'swap' })
 
-const dmSans = DM_Sans({
-  subsets: ['latin'],
-  variable: '--font-dm-sans',
-  display: 'swap',
-})
+const title = 'Gemini Evolution | Christian & Gospel Music from the Ozarks'
+const description =
+  'Gemini Evolution is a Christian and Gospel artist from Table Rock Studios. Debut single “I’m Still Standing” arrives January 8, 2027. Pre-save it now.'
 
 export const metadata: Metadata = {
-  title: 'Gemini Evolution | Free Music. Free Downloads. Real Community.',
-  description: 'Stream and download music from Gemini Evolution — always free. Join the fan community, support the artist, and be part of something real.',
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://thegeminievolution.com'),
-  openGraph: {
-    title: 'Gemini Evolution | Free Music. Free Downloads. Real Community.',
-    description: 'Stream and download music from Gemini Evolution — always free. Join the fan community, support the artist, and be part of something real.',
-    type: 'website',
-    images: ['/images/og-image.jpg'],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Gemini Evolution | Free Music. Free Downloads. Real Community.',
-    description: 'Stream and download music from Gemini Evolution — always free.',
-  },
+  metadataBase: new URL(SITE_URL),
+  title: { default: title, template: '%s | Gemini Evolution' },
+  description,
+  alternates: { canonical: '/' },
+  openGraph: { title, description, type: 'website', siteName: artist.name, url: SITE_URL },
+  twitter: { card: 'summary_large_image', title, description },
 }
 
 export const viewport: Viewport = {
-  themeColor: '#080810',
+  themeColor: '#0b0d12',
   width: 'device-width',
   initialScale: 1,
 }
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+const orgJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'MusicGroup',
+  '@id': `${SITE_URL}/#artist`,
+  name: artist.name,
+  url: SITE_URL,
+  genre: ['Christian', 'Gospel'],
+  description: `${artist.shortBio} ${artist.aiDisclosure}`,
+  foundingLocation: { '@type': 'Place', name: artist.home },
+  recordLabel: { '@type': 'Organization', name: artist.label },
+  sameAs: liveProfiles().map((p) => p.url),
+}
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${playfair.variable} ${dmSans.variable} bg-background`}>
       <body className="font-sans antialiased min-h-screen flex flex-col">
-        <SignupModalProvider>
-          <AudioPlayerProvider>
-            <Header />
-            <main className="flex-1">
-              {children}
-            </main>
-            <Footer />
-            <MobileBottomBar />
-          </AudioPlayerProvider>
-        </SignupModalProvider>
-        <Toaster 
-          theme="dark" 
-          position="top-center"
-          toastOptions={{
-            style: {
-              background: '#0f0f1a',
-              border: '1px solid #1e1e2e',
-              color: '#F8FAFC',
-            },
-          }}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
         />
+        <Header />
+        <main className="flex-1">{children}</main>
+        <Footer />
+        <Toaster theme="dark" position="top-center" />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

@@ -1,70 +1,26 @@
 import Link from 'next/link'
-import { Music2, Instagram, Youtube, Facebook } from 'lucide-react'
-
-const footerLinks = [
-  { href: '/music', label: 'Music' },
-  { href: '/about', label: 'About' },
-  { href: '/community', label: 'Community' },
-  { href: '/support', label: 'Support' },
-]
-
-const socialLinks = [
-  { href: 'https://spotify.com', label: 'Spotify', icon: Music2 },
-  { href: 'https://instagram.com', label: 'Instagram', icon: Instagram },
-  { href: 'https://youtube.com', label: 'YouTube', icon: Youtube },
-  { href: 'https://facebook.com', label: 'Facebook', icon: Facebook },
-]
+import { artist } from '@/lib/site'
+import { ProfileLinks } from '@/components/profile-links'
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-card pb-24 md:pb-0">
-      <div className="container mx-auto px-4 py-12">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-8">
-          {/* Logo */}
-          <Link href="/" className="flex items-center">
-            <span className="font-serif text-lg font-bold tracking-wide text-foreground">
-              GEMINI EVOLUTION
-            </span>
+    <footer className="border-t border-border bg-card">
+      <div className="container mx-auto px-4 py-12 space-y-8">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+          <Link href="/" className="font-serif text-lg font-bold tracking-wide">
+            GEMINI EVOLUTION
           </Link>
-
-          {/* Navigation */}
-          <nav className="flex flex-wrap justify-center gap-6">
-            {footerLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-              >
-                {link.label}
-              </Link>
-            ))}
+          <nav className="flex flex-wrap justify-center gap-6 text-sm text-muted-foreground" aria-label="Footer">
+            <Link href="/music" className="hover:text-foreground">Music</Link>
+            <Link href="/about" className="hover:text-foreground">About</Link>
+            <Link href="/gifts" className="hover:text-foreground">Free Gifts</Link>
           </nav>
-
-          {/* Social Icons */}
-          <div className="flex items-center gap-4">
-            {socialLinks.map((social) => {
-              const Icon = social.icon
-              return (
-                <a
-                  key={social.label}
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2 text-muted-foreground hover:text-foreground transition-colors"
-                  aria-label={social.label}
-                >
-                  <Icon className="h-5 w-5" />
-                </a>
-              )
-            })}
-          </div>
+          <ProfileLinks />
         </div>
-
-        {/* Copyright */}
-        <div className="mt-8 pt-8 border-t border-border text-center">
-          <p className="text-sm text-muted-foreground">
-            &copy; {new Date().getFullYear()} Table Rock Studios. All rights reserved.
-          </p>
+        <div className="gold-rule" />
+        <div className="text-center text-xs text-muted-foreground space-y-2 max-w-3xl mx-auto">
+          <p>{artist.aiDisclosure}</p>
+          <p>© {new Date().getFullYear()} {artist.label}. All rights reserved.</p>
         </div>
       </div>
     </footer>

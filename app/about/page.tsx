@@ -1,129 +1,63 @@
-import { Metadata } from 'next'
-import Image from 'next/image'
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
+import { ProfileLinks } from '@/components/profile-links'
+import { artist } from '@/lib/site'
 
 export const metadata: Metadata = {
-  title: 'About Gemini Evolution | Table Rock Studios',
-  description: 'The story of Gemini Evolution — born on the shores of Table Rock Lake in the heart of the Ozarks. Free music, real stories, no gatekeeping.',
-  openGraph: {
-    title: 'About Gemini Evolution | Table Rock Studios',
-    description: 'The story of Gemini Evolution — born on the shores of Table Rock Lake in the heart of the Ozarks.',
-  },
+  title: 'About',
+  description: 'The story of Gemini Evolution, an AI-voiced Christian and Gospel artist created by Drew Callison at Table Rock Studios on Table Rock Lake in the Missouri Ozarks.',
+  alternates: { canonical: '/about' },
 }
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-background">
-      {/* Hero image */}
-      <section className="relative h-[50vh] sm:h-[60vh]">
-        <Image
-          src="/images/about-hero.jpg"
-          alt="Gemini Evolution - Ozarks"
-          fill
-          className="object-cover"
-          priority
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
-        
-        <div className="absolute bottom-0 left-0 right-0 py-12">
-          <div className="container mx-auto px-4">
-            <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-foreground">
-              Our Story
-            </h1>
-          </div>
+    <div>
+      <section className="storm-sky relative">
+        <div className="absolute inset-0 light-rays" />
+        <div className="relative container mx-auto px-4 py-24 text-center max-w-3xl">
+          <p className="text-xs uppercase tracking-[0.25em] text-primary mb-4">About</p>
+          <h1 className="font-serif text-4xl sm:text-6xl font-bold mb-6 text-balance">Still standing. Made to rise.</h1>
+          <p className="text-lg text-pretty">{artist.tagline}</p>
         </div>
       </section>
 
-      {/* Story sections */}
-      <section className="py-16 sm:py-24">
-        <div className="container mx-auto px-4 max-w-3xl">
-          {/* Origin */}
-          <div className="mb-16">
-            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-foreground mb-6">
-              Born on Table Rock Lake
-            </h2>
-            <div className="space-y-4 text-muted-foreground text-lg leading-relaxed">
-              <p>
-                There&apos;s something about growing up in the Ozarks that shapes how you see the world. 
-                The quiet mornings on the lake when the water is still as glass. The way a summer storm 
-                can roll in and change everything in minutes. The stories passed down on front porches, 
-                generation after generation.
-              </p>
-              <p>
-                Gemini Evolution started right here — on the shores of Table Rock Lake, in a small 
-                studio tucked away from the noise of the world. It wasn&apos;t about making it big or 
-                chasing fame. It was about capturing something real.
-              </p>
-            </div>
-          </div>
+      <div className="container mx-auto px-4 py-16 max-w-3xl space-y-14 text-lg">
+        <section className="space-y-4">
+          <h2 className="font-serif text-3xl font-bold">Born on Table Rock Lake</h2>
+          <p className="text-muted-foreground">
+            Gemini Evolution comes from Table Rock Studios, a small studio on the shores of Table Rock Lake in the Missouri Ozarks. The hills, the storms that roll across the water, and the light that always comes back after them run through every song.
+          </p>
+          {/* TODO(Drew): add a paragraph in your own words on why you started Gemini Evolution. */}
+        </section>
 
-          {/* Pull quote */}
-          <Card className="bg-card border-l-4 border-l-primary p-8 mb-16">
-            <blockquote className="font-serif text-2xl sm:text-3xl text-foreground italic">
-              &ldquo;Music should be as free as the wind coming off the lake. That&apos;s not a business 
-              strategy — it&apos;s a belief.&rdquo;
-            </blockquote>
-          </Card>
+        <section className="space-y-4">
+          <h2 className="font-serif text-3xl font-bold">What the music is about</h2>
+          <p className="text-muted-foreground">
+            These are songs about faith under pressure: getting knocked down and getting back up, trusting God in the dark, and growing into the person He made you to be.
+          </p>
+          <blockquote className="border-l-2 border-primary pl-6 font-serif text-2xl">“{artist.albumStatement}”</blockquote>
+          <p className="text-muted-foreground">
+            That conviction is the heart of the debut album, <Link href="/music/made-to-rise" className="text-primary hover:underline">Made to Rise</Link>, which begins with the single <Link href="/music/im-still-standing" className="text-primary hover:underline">I’m Still Standing</Link>.
+          </p>
+        </section>
 
-          {/* Philosophy */}
-          <div className="mb-16">
-            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-foreground mb-6">
-              Why Free?
-            </h2>
-            <div className="space-y-4 text-muted-foreground text-lg leading-relaxed">
-              <p>
-                In a world where everything has a price tag, we chose a different path. We believe 
-                that music is meant to be shared — freely, openly, without barriers. Not because 
-                it&apos;s not valuable, but because connection is priceless.
-              </p>
-              <p>
-                Every song is free to stream. Free to download. Free to share with anyone who 
-                needs it. That&apos;s the deal, and it always will be.
-              </p>
-              <p>
-                We survive because of people who believe in what we&apos;re doing — supporters who 
-                choose to give because they want to, not because they have to. That&apos;s a 
-                different kind of relationship, and we think it&apos;s better.
-              </p>
-            </div>
-          </div>
+        <section id="ai" className="space-y-4 rounded-xl border border-border bg-card p-8">
+          <h2 className="font-serif text-3xl font-bold">How Gemini Evolution is made</h2>
+          <p>{artist.aiDisclosure}</p>
+          <p className="text-muted-foreground">
+            We think you deserve to know that up front. Drew uses AI the way other songwriters use a studio band: as the instrument and the voice for words and convictions that are his own. Every song is credited honestly on streaming services, and we’ll always be open about how the music is made.
+          </p>
+        </section>
 
-          {/* Mission */}
-          <div className="mb-16 p-8 sm:p-12 bg-card rounded-2xl border border-border">
-            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-foreground mb-6">
-              Our Mission
-            </h2>
-            <p className="text-lg text-muted-foreground mb-6">
-              To create music that matters. To share it freely with everyone who needs it. 
-              To build a community around something real. To prove that there&apos;s another way.
-            </p>
-            <p className="text-foreground font-medium">
-              Free music. Real stories. No gatekeeping.
-            </p>
-          </div>
-
-          {/* CTA */}
-          <div className="text-center">
-            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-foreground mb-6">
-              Be Part of the Evolution
-            </h2>
-            <div className="flex flex-col sm:flex-row justify-center gap-4">
-              <Link href="/music">
-                <Button size="lg" className="rounded-full bg-primary hover:bg-primary/90">
-                  Listen Free
-                </Button>
-              </Link>
-              <Link href="/support">
-                <Button size="lg" variant="outline" className="rounded-full">
-                  Support Us
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+        <section className="text-center space-y-6">
+          <h2 className="font-serif text-3xl font-bold">Walk with us</h2>
+          <ProfileLinks className="text-base" />
+          <Button asChild size="lg" className="rounded-full px-8">
+            <Link href="/gifts">Get the free gifts</Link>
+          </Button>
+        </section>
+      </div>
     </div>
   )
 }

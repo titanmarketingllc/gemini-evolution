@@ -1,47 +1,31 @@
-import { Metadata } from 'next'
-import { createClient } from '@/lib/supabase/server'
-import { MusicCatalog } from '@/components/music/music-catalog'
-import type { Song } from '@/lib/types'
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { ReleaseCover } from '@/components/release-cover'
+import { releases, formatDate } from '@/lib/site'
 
 export const metadata: Metadata = {
-  title: 'All Music | Gemini Evolution — Free to Stream & Download',
-  description: 'Browse the full music catalog from Gemini Evolution. Every song is free to stream and download.',
-  openGraph: {
-    title: 'All Music | Gemini Evolution — Free to Stream & Download',
-    description: 'Browse the full music catalog from Gemini Evolution. Every song is free to stream and download.',
-  },
+  title: 'Music',
+  description: 'Singles and albums from Christian and Gospel artist Gemini Evolution: I’m Still Standing, The Man God Made Me to Be, and the album Made to Rise.',
+  alternates: { canonical: '/music' },
 }
 
-async function getAllSongs(): Promise<Song[]> {
-  const supabase = await createClient()
-  
-  const { data } = await supabase
-    .from('songs')
-    .select('*')
-    .order('release_date', { ascending: false })
-
-  return (data as Song[]) || []
-}
-
-export default async function MusicPage() {
-  const songs = await getAllSongs()
-
+export default function MusicPage() {
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <section className="py-16 sm:py-24 bg-gradient-to-b from-card to-background">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-foreground mb-4">
-            All Music
-          </h1>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Free to stream, free to download. Every song, every time.
-          </p>
-        </div>
-      </section>
-
-      {/* Music catalog */}
-      <MusicCatalog songs={songs} />
+    <div className="container mx-auto px-4 py-16">
+      <h1 className="font-serif text-4xl sm:text-5xl font-bold mb-3">Music</h1>
+      <p className="text-muted-foreground mb-12 max-w-2xl">Every release from Gemini Evolution, from the debut single to the album Made to Rise.</p>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        {releases.map((r) => (
+          <Link key={r.slug} href={`/music/${r.slug}`} className="group block">
+            <ReleaseCover release={r} />
+            <p className="mt-4 text-xs uppercase tracking-[0.2em] text-primary">
+              {r.type} · {formatDate(r.releaseDate)}{r.dateIsConfirmed ? '' : ' (planned)'}
+            </p>
+            <h2 className="font-serif text-2xl font-bold group-hover:text-primary transition-colors">{r.title}</h2>
+            <p className="text-sm text-muted-foreground mt-1">{r.summary}</p>
+          </Link>
+        ))}
+      </div>
     </div>
   )
 }
