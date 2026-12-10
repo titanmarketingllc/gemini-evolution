@@ -107,8 +107,8 @@ export const releases: Release[] = [
     type: 'Single',
     releaseDate: LAUNCH_DATE,
     dateIsConfirmed: LAUNCH_DATE_CONFIRMED,
-    cover: null,
-    coverAlt: 'I’m Still Standing single art: a figure in a storm with gold light breaking through',
+    cover: '/images/releases/im-still-standing.jpg',
+    coverAlt: 'I’m Still Standing art: a man standing on a rocky summit in a rainstorm as golden light breaks through the clouds',
     summary:
       'The lead single from Made to Rise. A song for anyone who has been knocked down and is still on their feet by the grace of God.',
     story: [
