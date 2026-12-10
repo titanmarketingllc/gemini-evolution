@@ -6,7 +6,7 @@ import { artist } from '@/lib/site'
 
 export const metadata: Metadata = {
   title: 'About',
-  description: 'The story of Gemini Evolution, an AI-voiced Christian and Gospel artist created by Drew Callison at Table Rock Studios on Table Rock Lake in the Missouri Ozarks.',
+  description: 'Gemini Evolution is Drew Callison’s Christian and Gospel music project from Table Rock Studios in the Missouri Ozarks, and how the music is made.',
   alternates: { canonical: '/about' },
 }
 
@@ -51,7 +51,7 @@ export default function AboutPage() {
           <h2 className="font-serif text-3xl font-bold">How Gemini Evolution is made</h2>
           <p>{artist.aiDisclosure}</p>
           <p className="text-muted-foreground">
-            We think you deserve to know that up front. Drew uses AI the way other songwriters use a studio band: as the instrument and the voice for words and convictions that are his own. Every song is credited honestly on streaming services, and we’ll always be open about how the music is made.
+            Drew listens through the takes and shapes each song around the message he wants it to carry. For “Even When,” he compared seven versions before choosing the one on the album. Each track is credited on streaming services with its AI contributions disclosed.
           </p>
         </section>
 

@@ -9,11 +9,12 @@ export const artist = {
   genre: 'Christian / Gospel',
   home: 'Table Rock Lake, Missouri Ozarks',
   creator: 'Drew Callison',
-  tagline: 'Songs for standing firm when the storm is still blowing.',
+  tagline: 'Real faith. New instruments.', // Notion draft tagline, pending Drew's review
   shortBio:
-    'Gemini Evolution is a Christian and Gospel music project from Table Rock Studios in the Missouri Ozarks, created by songwriter and producer Drew Callison.',
+    'Gemini Evolution is Drew Callison’s Christian and Gospel music project from Table Rock Studios in the Missouri Ozarks.',
+  // Wording from the Notion "Story, Messaging & Website" draft (Dec 10). Keep track-level credits in the release record.
   aiDisclosure:
-    'Gemini Evolution is an AI-voiced artist. Drew Callison writes and produces the songs; the vocals, instrumentation, and artwork are made with AI tools. The faith behind it is real.',
+    'Drew Callison develops the lyrics and directs production. He uses Suno to generate the vocals and instrumentation, and AI helped with some lyrics. The artwork is also made with AI tools.',
   giving:
     '20% of all proceeds from Gemini Evolution music go to Bloom Church to further God’s work in our community, our country, and the world.',
   givingShort: '20% of all proceeds go to Bloom Church.',
@@ -62,7 +63,7 @@ export const LAUNCH_DATE_CONFIRMED = false
 const standardCredits = [
   { role: 'Lyrics', name: 'Drew Callison' },
   { role: 'Producer', name: 'Drew Callison' },
-  { role: 'Vocals', name: 'Gemini Evolution (AI voice)' },
+  { role: 'Vocals and instrumentation', name: 'AI-generated (Suno)' },
   { role: 'Label', name: 'Table Rock Studios' },
 ]
 
@@ -83,7 +84,7 @@ export const releases: Release[] = [
     lyrics: null,
     credits: [
       { role: 'Songwriter and producer', name: 'Drew Callison' },
-      { role: 'Vocals', name: 'Gemini Evolution (AI voice)' },
+      { role: 'Vocals and instrumentation', name: 'AI-generated (Suno)' },
       { role: 'Label', name: 'Table Rock Studios' },
     ],
     presaveUrl: '', // TODO: album HyperFollow link after DistroKid delivery
