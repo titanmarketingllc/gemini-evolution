@@ -39,7 +39,7 @@ export default async function ReleasePage({ params }: Props) {
     '@context': 'https://schema.org',
     '@type': r.type === 'Album' ? 'MusicAlbum' : 'MusicRecording',
     ...(r.partOf ? { inAlbum: { '@type': 'MusicAlbum', name: getRelease(r.partOf)?.title, url: `${SITE_URL}/music/${r.partOf}` } } : {}),
-    ...(r.tracklist ? { track: r.tracklist.map((t) => ({ '@type': 'MusicRecording', name: t.title, ...(t.slug ? { url: `${SITE_URL}/music/${t.slug}` } : {}) })) } : {}),
+    ...(r.tracklist ? { numTracks: r.tracklist.length, track: r.tracklist.map((t, i) => ({ '@type': 'MusicRecording', position: i + 1, name: t.title, ...(t.slug ? { url: `${SITE_URL}/music/${t.slug}` } : {}) })) } : {}),
     name: r.title,
     url: `${SITE_URL}/music/${r.slug}`,
     byArtist: { '@id': `${SITE_URL}/#artist`, '@type': 'MusicGroup', name: artist.name },
@@ -92,17 +92,17 @@ export default async function ReleasePage({ params }: Props) {
           )}
           {r.tracklist && (
             <section>
-              <h2 className="font-serif text-3xl font-bold mb-4">Songs on the album</h2>
+              <h2 className="font-serif text-3xl font-bold mb-4">Track list</h2>
               <ol className="divide-y divide-border border-y border-border">
-                {r.tracklist.map((t) => (
+                {r.tracklist.map((t, i) => (
                   <li key={t.title} className="flex items-baseline gap-4 py-3 text-lg">
-                    <span className="w-6 text-sm text-primary" aria-hidden>✦</span>
+                    <span className="w-6 text-sm text-muted-foreground tabular-nums">{i + 1}</span>
                     {t.slug ? <Link href={`/music/${t.slug}`} className="hover:text-primary">{t.title}</Link> : <span>{t.title}</span>}
                     {t.note && <span className="text-xs uppercase tracking-[0.2em] text-primary">{t.note}</span>}
                   </li>
                 ))}
               </ol>
-              <p className="mt-3 text-sm text-muted-foreground">Full track list and order coming soon.</p>
+              {!r.tracklistFinal && <p className="mt-3 text-sm text-muted-foreground">Track list subject to change before release.</p>}
             </section>
           )}
           {r.lyrics && (

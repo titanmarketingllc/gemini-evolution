@@ -49,6 +49,7 @@ export type Release = {
   streamLinks: { label: string; url: string }[] // filled on release day
   buyLinks: { label: string; url: string }[] // iTunes, Amazon, Bandcamp, etc. Filled on release day
   tracklist?: { title: string; slug?: string; note?: string }[]
+  tracklistFinal?: boolean
   partOf?: string // album slug this track belongs to
   isrc?: string
   durationSeconds?: number
@@ -88,11 +89,16 @@ export const releases: Release[] = [
     presaveUrl: '', // TODO: album HyperFollow link after DistroKid delivery
     streamLinks: [],
     buyLinks: [],
-    // TODO(Drew): final track order. Only confirmed songs are listed until then.
+    tracklistFinal: false,
+    // Order from release plan v.2. Songs 4-7 and the order are recommendations until the album is delivered.
     tracklist: [
       { title: 'I’m Still Standing', slug: 'im-still-standing', note: 'Lead single' },
       { title: 'The Man God Made Me to Be', slug: 'the-man-god-made-me-to-be' },
       { title: 'Even When' },
+      { title: 'All I Need Is Jesus' },
+      { title: 'Hands to the Sky' },
+      { title: 'Still I Rise' },
+      { title: 'Rise Up With the King' },
     ],
   },
   {
@@ -125,7 +131,7 @@ export const releases: Release[] = [
     dateIsConfirmed: LAUNCH_DATE_CONFIRMED,
     cover: null,
     coverAlt: 'The Man God Made Me to Be art',
-    summary: 'From Made to Rise: a song about growing into who God created you to be.',
+    summary: 'From Made to Rise: a song about who you’re still becoming and the grace to get there.',
     story: [],
     lyrics: null,
     credits: standardCredits,
