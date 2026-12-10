@@ -8,7 +8,8 @@ Everything public lives in `lib/site.ts`: artist bio, AI disclosure, profile lin
 
 - **Profile links:** fill in a `url` in `profiles`. Empty ones stay hidden.
 - **Pre-save:** paste the DistroKid HyperFollow link into the release's `presaveUrl`.
-- **Release day:** add `streamLinks` (first one becomes the "Listen now" button). Pages switch from pre-save to "Listen now" automatically after the release date (rechecked hourly).
+- **Launch date:** set `LAUNCH_DATE` (and `LAUNCH_DATE_CONFIRMED`) once; the album and its songs all follow it.
+- **Release day:** add `buyLinks` (iTunes, Amazon, Bandcamp) and `streamLinks` to the album. Album songs use the album links unless they have their own. Pages switch from pre-save to "Listen now" automatically after the release date (rechecked hourly).
 - **Artwork:** put the image in `public/images/releases/` and set `cover` (e.g. `/images/releases/im-still-standing.jpg`). Until then a storm-and-light placeholder is shown.
 - **Lyrics / story / ISRC:** fill in the matching fields.
 

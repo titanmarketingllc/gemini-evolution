@@ -14,6 +14,9 @@ export const artist = {
     'Gemini Evolution is a Christian and Gospel music project from Table Rock Studios in the Missouri Ozarks, created by songwriter and producer Drew Callison.',
   aiDisclosure:
     'Gemini Evolution is an AI-voiced artist. Drew Callison writes and produces the songs; the vocals, instrumentation, and artwork are made with AI tools. The faith behind it is real.',
+  giving:
+    '20% of all proceeds from Gemini Evolution music go to Bloom Church to further God’s work in our community, our country, and the world.',
+  givingShort: '20% of all proceeds go to Bloom Church.',
   albumStatement:
     'Trust God when you can see Him working, and hold to Him when you can’t. Stand firm in your faith in Jesus as you grow into all God created you to be.',
 }
@@ -33,7 +36,7 @@ export const liveProfiles = () => profiles.filter((p) => p.url)
 export type Release = {
   slug: string
   title: string
-  type: 'Single' | 'Album'
+  type: 'Single' | 'Album' | 'Track'
   releaseDate: string // YYYY-MM-DD
   dateIsConfirmed: boolean
   cover: string | null // path under /public, e.g. /images/releases/im-still-standing.jpg
@@ -44,76 +47,93 @@ export type Release = {
   credits: { role: string; name: string }[]
   presaveUrl: string // DistroKid HyperFollow link
   streamLinks: { label: string; url: string }[] // filled on release day
+  buyLinks: { label: string; url: string }[] // iTunes, Amazon, Bandcamp, etc. Filled on release day
+  tracklist?: { title: string; slug?: string; note?: string }[]
+  partOf?: string // album slug this track belongs to
   isrc?: string
   durationSeconds?: number
 }
 
+// One launch date for the album and its lead single. Change it here and every page follows.
+export const LAUNCH_DATE = '2027-01-15'
+export const LAUNCH_DATE_CONFIRMED = false
+
+const standardCredits = [
+  { role: 'Lyrics', name: 'Drew Callison' },
+  { role: 'Producer', name: 'Drew Callison' },
+  { role: 'Vocals', name: 'Gemini Evolution (AI voice)' },
+  { role: 'Label', name: 'Table Rock Studios' },
+]
+
 export const releases: Release[] = [
+  {
+    slug: 'made-to-rise',
+    title: 'Made to Rise',
+    type: 'Album',
+    releaseDate: LAUNCH_DATE,
+    dateIsConfirmed: LAUNCH_DATE_CONFIRMED,
+    cover: null,
+    coverAlt: 'Made to Rise album art: a figure on an Ozark ledge reaching toward a cross of light',
+    summary: `The debut album from Gemini Evolution, featuring the lead single “I’m Still Standing.” ${artist.albumStatement}`,
+    story: [
+      'Made to Rise grew out of a season of “blooming into His vision”: learning to trust God in the storm and to keep reaching for His hand when the light is hard to see.',
+      artist.giving,
+    ],
+    lyrics: null,
+    credits: [
+      { role: 'Songwriter and producer', name: 'Drew Callison' },
+      { role: 'Vocals', name: 'Gemini Evolution (AI voice)' },
+      { role: 'Label', name: 'Table Rock Studios' },
+    ],
+    presaveUrl: '', // TODO: album HyperFollow link after DistroKid delivery
+    streamLinks: [],
+    buyLinks: [],
+    // TODO(Drew): final track order. Only confirmed songs are listed until then.
+    tracklist: [
+      { title: 'I’m Still Standing', slug: 'im-still-standing', note: 'Lead single' },
+      { title: 'The Man God Made Me to Be', slug: 'the-man-god-made-me-to-be' },
+      { title: 'Even When' },
+    ],
+  },
   {
     slug: 'im-still-standing',
     title: 'I’m Still Standing',
     type: 'Single',
-    releaseDate: '2027-01-08',
-    dateIsConfirmed: true,
+    releaseDate: LAUNCH_DATE,
+    dateIsConfirmed: LAUNCH_DATE_CONFIRMED,
     cover: null,
     coverAlt: 'I’m Still Standing single art: a figure in a storm with gold light breaking through',
     summary:
-      'The debut single from Gemini Evolution. A song for anyone who has been knocked down and is still on their feet by the grace of God.',
+      'The lead single from Made to Rise. A song for anyone who has been knocked down and is still on their feet by the grace of God.',
     story: [
-      'I’m Still Standing is the first song from Gemini Evolution and the opening chapter of the album Made to Rise.',
+      'I’m Still Standing is the first song from Gemini Evolution and opens the album Made to Rise.',
       // TODO(Drew): two or three sentences on the story behind the song.
     ],
     lyrics: null, // TODO(Drew): paste lyrics
-    credits: [
-      { role: 'Lyrics', name: 'Drew Callison' },
-      { role: 'Producer', name: 'Drew Callison' },
-      { role: 'Vocals', name: 'Gemini Evolution (AI voice)' },
-      { role: 'Label', name: 'Table Rock Studios' },
-    ],
-    presaveUrl: '', // TODO: DistroKid HyperFollow link after delivery
+    credits: standardCredits,
+    presaveUrl: '',
     streamLinks: [],
+    buyLinks: [],
+    partOf: 'made-to-rise',
     durationSeconds: 255,
   },
   {
     slug: 'the-man-god-made-me-to-be',
     title: 'The Man God Made Me to Be',
-    type: 'Single',
-    releaseDate: '2027-02-05',
-    dateIsConfirmed: false,
+    type: 'Track',
+    releaseDate: LAUNCH_DATE,
+    dateIsConfirmed: LAUNCH_DATE_CONFIRMED,
     cover: null,
-    coverAlt: 'The Man God Made Me to Be single art',
-    summary: 'The second single from Made to Rise, about growing into who God created you to be.',
+    coverAlt: 'The Man God Made Me to Be art',
+    summary: 'From Made to Rise: a song about growing into who God created you to be.',
     story: [],
     lyrics: null,
-    credits: [
-      { role: 'Lyrics', name: 'Drew Callison' },
-      { role: 'Producer', name: 'Drew Callison' },
-      { role: 'Vocals', name: 'Gemini Evolution (AI voice)' },
-      { role: 'Label', name: 'Table Rock Studios' },
-    ],
+    credits: standardCredits,
     presaveUrl: '',
     streamLinks: [],
+    buyLinks: [],
+    partOf: 'made-to-rise',
     durationSeconds: 274,
-  },
-  {
-    slug: 'made-to-rise',
-    title: 'Made to Rise',
-    type: 'Album',
-    releaseDate: '2027-03-05',
-    dateIsConfirmed: false,
-    cover: null,
-    coverAlt: 'Made to Rise album art: a figure on an Ozark ledge reaching toward a cross of light',
-    summary: `The debut album from Gemini Evolution. ${artist.albumStatement}`,
-    story: [
-      'Made to Rise grew out of a season of “blooming into His vision”: learning to trust God in the storm and to keep reaching for His hand when the light is hard to see.',
-    ],
-    lyrics: null,
-    credits: [
-      { role: 'Songwriter and producer', name: 'Drew Callison' },
-      { role: 'Label', name: 'Table Rock Studios' },
-    ],
-    presaveUrl: '',
-    streamLinks: [],
   },
 ]
 
@@ -131,11 +151,12 @@ export const formatDate = (iso: string) =>
   })
 
 export const featuredRelease = () => releases[0]
+export const leadSingle = () => releases[1]
 
 // Free gifts offered for an email signup (replace free downloads).
 export const gifts = [
-  { title: 'Lyric sheet', detail: 'Printable lyrics for I’m Still Standing.' },
+  { title: 'Lyric sheet', detail: 'Printable lyrics for I’m Still Standing, the lead single from Made to Rise.' },
   { title: 'Behind the song', detail: 'A short devotional on the scripture and story behind the single.' },
   { title: 'Phone wallpapers', detail: 'Storm-and-light wallpapers from the Made to Rise artwork.' },
-  { title: 'First to hear', detail: 'Release-day emails for each new single and the album.' },
+  { title: 'First to hear', detail: 'An email the day Made to Rise is out, with every place to listen and buy.' },
 ]

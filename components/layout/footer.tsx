@@ -19,6 +19,7 @@ export function Footer() {
         </div>
         <div className="gold-rule" />
         <div className="text-center text-xs text-muted-foreground space-y-2 max-w-3xl mx-auto">
+          <p className="text-primary">{artist.giving}</p>
           <p>{artist.aiDisclosure}</p>
           <p>© {new Date().getFullYear()} {artist.label}. All rights reserved.</p>
         </div>

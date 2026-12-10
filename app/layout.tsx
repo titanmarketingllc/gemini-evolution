@@ -12,7 +12,7 @@ const dmSans = DM_Sans({ subsets: ['latin'], variable: '--font-dm-sans', display
 
 const title = 'Gemini Evolution | Christian & Gospel Music from the Ozarks'
 const description =
-  'Gemini Evolution is a Christian and Gospel artist from Table Rock Studios. Debut single “I’m Still Standing” arrives January 8, 2027. Pre-save it now.'
+  'Gemini Evolution is a Christian and Gospel artist from Table Rock Studios. The debut album Made to Rise, featuring “I’m Still Standing,” arrives January 2027. 20% of proceeds go to Bloom Church.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

@@ -38,8 +38,13 @@ export default function AboutPage() {
           </p>
           <blockquote className="border-l-2 border-primary pl-6 font-serif text-2xl">“{artist.albumStatement}”</blockquote>
           <p className="text-muted-foreground">
-            That conviction is the heart of the debut album, <Link href="/music/made-to-rise" className="text-primary hover:underline">Made to Rise</Link>, which begins with the single <Link href="/music/im-still-standing" className="text-primary hover:underline">I’m Still Standing</Link>.
+            That conviction is the heart of the debut album, <Link href="/music/made-to-rise" className="text-primary hover:underline">Made to Rise</Link>, led by the single <Link href="/music/im-still-standing" className="text-primary hover:underline">I’m Still Standing</Link>.
           </p>
+        </section>
+
+        <section id="giving" className="space-y-4">
+          <h2 className="font-serif text-3xl font-bold">Music with a mission</h2>
+          <p className="text-muted-foreground">{artist.giving}</p>
         </section>
 
         <section id="ai" className="space-y-4 rounded-xl border border-border bg-card p-8">

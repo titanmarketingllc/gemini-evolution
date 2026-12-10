@@ -36,7 +36,7 @@ export function Header() {
 
           <div className="hidden md:block">
             <Button asChild className="rounded-full">
-              <Link href="/music/im-still-standing">Pre-save the single</Link>
+              <Link href="/music/made-to-rise">Pre-save the album</Link>
             </Button>
           </div>
 
@@ -51,7 +51,7 @@ export function Header() {
 
         {open && (
           <nav className="md:hidden py-4 border-t border-border flex flex-col gap-4" aria-label="Mobile">
-            {[...navItems, { href: '/music/im-still-standing', label: 'Pre-save the single' }].map((item) => (
+            {[...navItems, { href: '/music/made-to-rise', label: 'Pre-save the album' }].map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
