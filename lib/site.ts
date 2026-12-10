@@ -73,8 +73,8 @@ export const releases: Release[] = [
     type: 'Album',
     releaseDate: LAUNCH_DATE,
     dateIsConfirmed: LAUNCH_DATE_CONFIRMED,
-    cover: null,
-    coverAlt: 'Made to Rise album art: a figure on an Ozark ledge reaching toward a cross of light',
+    cover: '/images/releases/made-to-rise.jpg',
+    coverAlt: 'Made to Rise album cover: a man on an Ozark ledge reaching toward a hand of light beneath a glowing cross in a storm, with a tornado and wildfires in the hills',
     summary: `The debut album from Gemini Evolution, featuring the lead single “I’m Still Standing.” ${artist.albumStatement}`,
     story: [
       'Made to Rise grew out of a season of “blooming into His vision”: learning to trust God in the storm and to keep reaching for His hand when the light is hard to see.',

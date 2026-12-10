@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: `/music/${r.slug}` },
-    openGraph: { title: `${r.title} · Gemini Evolution`, description, type: 'music.song', url: `${SITE_URL}/music/${r.slug}`, images: r.cover ? [r.cover] : undefined },
+    openGraph: { title: `${r.title} · Gemini Evolution`, description, type: 'music.song', url: `${SITE_URL}/music/${r.slug}`, images: [r.cover || getRelease(r.partOf || '')?.cover || '/opengraph-image.jpg'].filter(Boolean) as string[] },
   }
 }
 
