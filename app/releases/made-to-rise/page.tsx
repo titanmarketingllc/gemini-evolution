@@ -6,11 +6,12 @@ const title = 'Made to Rise | Gemini Evolution'
 const description = 'Made to Rise, the debut album from Gemini Evolution, arrives January 8, 2027 on Table Rock Studios. Pre-save the album featuring “I’m Still Standing.”'
 const url = `https://www.thegeminievolution.com${album.path}`
 const image = `https://www.thegeminievolution.com${album.cover}`
+const shareImage = 'https://www.thegeminievolution.com/images/releases/made-to-rise-share.jpg'
 export const metadata: Metadata = {
   title, description,
   alternates: { canonical: url },
-  openGraph: { title, description, url, type: 'website', images: [{ url: image, width: 960, height: 960, alt: 'Made to Rise album cover' }] },
-  twitter: { card: 'summary_large_image', title, description, images: [image] },
+  openGraph: { title, description, url, type: 'website', images: [{ url: shareImage, width: 1200, height: 630, alt: 'Made to Rise album cover and January 8, 2027 release date' }] },
+  twitter: { card: 'summary_large_image', title, description, images: [shareImage] },
 }
 
 export default function MadeToRisePage() {
