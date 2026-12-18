@@ -5,6 +5,10 @@ import { SongDetail } from '@/components/music/song-detail'
 import type { Song } from '@/lib/types'
 export const dynamic = 'force-dynamic'
 
+function isDemoAudio(url?: string | null) {
+  return /^https?:\/\/(www\.)?soundhelix\.com\/examples\//i.test(url ?? '')
+}
+
 interface PageProps {
     params: Promise<{ slug: string }>
 }
@@ -44,6 +48,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         }
   }
 
+  if (isDemoAudio(song.audio_url)) {
+    return { title: `${song.title} | Demo Archive`, description: 'Playback demonstration with third-party sample audio; not a Gemini Evolution release.', robots: { index: false, follow: true } }
+  }
+
   return {
         title: `${song.title} by Gemini Evolution | Free Download`,
         description: song.description || `Listen to ${song.title} by Gemini Evolution. Free to stream and download.`,
@@ -65,5 +73,15 @@ export default async function SongPage({ params }: PageProps) {
 
   const relatedSongs = await getRelatedSongs(song.genre, slug)
 
-  return <SongDetail song={song} relatedSongs={relatedSongs} />
+  return (
+    <>
+      {isDemoAudio(song.audio_url) && (
+        <p className="mx-auto max-w-4xl px-5 py-4 text-sm text-muted-foreground">
+          Demo archive: this track uses third-party sample audio and is not a Gemini Evolution release.{' '}
+          <a className="underline underline-offset-4" href="/releases/made-to-rise">See the official Made to Rise album.</a>
+        </p>
+      )}
+      <SongDetail song={song} relatedSongs={relatedSongs} />
+    </>
+  )
 }
