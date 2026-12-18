@@ -1,6 +1,8 @@
 'use client'
 
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { madeToRise } from '@/lib/made-to-rise'
 import { useState, useEffect } from 'react'
 import { Menu, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -16,6 +18,11 @@ const navItems = [
 ]
 
 export function Header() {
+  const isHome = usePathname() === '/'
+  const links = isHome ? [
+    { href: '/', label: 'Home' },
+    { href: madeToRise.path, label: 'Made to Rise' },
+  ] : navItems
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [user, setUser] = useState<User | null>(null)
   const { openModal } = useSignupModal()
@@ -48,7 +55,7 @@ export function Header() {
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center gap-8">
-            {navItems.map((item) => (
+            {links.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -67,6 +74,10 @@ export function Header() {
                   My Profile
                 </Button>
               </Link>
+            ) : isHome ? (
+              <a href={madeToRise.smartLink} className="inline-flex min-h-10 items-center rounded-full border border-border px-4 text-sm font-semibold hover:bg-accent">
+                Pre-save on Spotify
+              </a>
             ) : (
               <Button 
                 onClick={() => openModal()}
@@ -91,7 +102,7 @@ export function Header() {
         {mobileMenuOpen && (
           <nav className="md:hidden py-4 border-t border-border">
             <div className="flex flex-col gap-4">
-              {navItems.map((item) => (
+              {links.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
