@@ -7,9 +7,14 @@ export function ReleaseSpotlight({ full = false }: { full?: boolean }) {
   return (
     <section aria-labelledby="made-to-rise-heading" className="border-b border-white/10 bg-[#160e19] text-stone-50">
       <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 py-10 sm:grid-cols-2 sm:gap-12 sm:px-8 sm:py-16">
-        <Image src={album.cover} width={960} height={960} sizes="(max-width: 639px) 80vw, 480px"
-          alt="Made to Rise album cover by Gemini Evolution" preload
-          className="mx-auto aspect-square w-full max-w-[26rem] rounded-xl shadow-2xl" />
+        <picture className="mx-auto block w-full max-w-[26rem]">
+          <source type="image/webp"
+            srcSet="/images/releases/made-to-rise-416.webp 416w, /images/releases/made-to-rise-832.webp 832w"
+            sizes="(max-width: 455px) calc(100vw - 40px), (min-width: 640px) and (max-width: 959px) calc((100vw - 112px) / 2), 416px" />
+          <Image src={album.cover} width={960} height={960} unoptimized
+            alt="Made to Rise album cover by Gemini Evolution" fetchPriority="high" loading="eager"
+            className="aspect-square w-full rounded-xl shadow-2xl" />
+        </picture>
         <div>
           <p className="text-sm font-semibold uppercase tracking-widest text-amber-200">Gemini Evolution · Debut album</p>
           <Heading id="made-to-rise-heading" className="mt-3 font-serif text-5xl font-bold leading-none md:text-7xl">{album.title}</Heading>
