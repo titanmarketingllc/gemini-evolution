@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { ReleaseSpotlight } from '@/components/home/release-spotlight'
 import { createClient } from '@/lib/supabase/server'
 import { HeroSection } from '@/components/home/hero-section'
@@ -7,6 +8,18 @@ import { AboutTeaserSection } from '@/components/home/about-teaser-section'
 import { DonationSection } from '@/components/home/donation-section'
 import { SocialFollowSection } from '@/components/home/social-follow-section'
 import type { SiteStats, Song } from '@/lib/types'
+
+const home = 'https://www.thegeminievolution.com/'
+export const metadata: Metadata = {
+  alternates: { canonical: home },
+  openGraph: {
+    title: 'Gemini Evolution | Made to Rise',
+    description: 'Gemini Evolution is a faith-centered music project from Table Rock Studios. Pre-save the debut album Made to Rise, arriving January 8, 2027.',
+    url: home,
+    type: 'website',
+    images: [{ url: '/images/releases/gemini-evolution-share.jpg', width: 1200, height: 630, alt: 'Gemini Evolution and the Made to Rise album cover' }],
+  },
+}
 
 async function getSiteStats(): Promise<SiteStats> {
   const supabase = await createClient()

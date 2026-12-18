@@ -25,16 +25,18 @@ export const metadata: Metadata = {
   title: 'Gemini Evolution | Made to Rise',
   description: 'Gemini Evolution is a faith-centered music project from Table Rock Studios. Pre-save the debut album Made to Rise, arriving January 8, 2027.',
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://www.thegeminievolution.com'),
+  icons: { icon: { url: '/gemini-evolution-icon.svg', type: 'image/svg+xml' } },
   openGraph: {
     title: 'Gemini Evolution | Made to Rise',
     description: 'Gemini Evolution is a faith-centered music project from Table Rock Studios. Pre-save the debut album Made to Rise, arriving January 8, 2027.',
     type: 'website',
-    images: ['/images/releases/made-to-rise.jpg'],
+    images: [{ url: '/images/releases/gemini-evolution-share.jpg', width: 1200, height: 630, alt: 'Gemini Evolution and the Made to Rise album cover' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Gemini Evolution | Made to Rise',
     description: 'Pre-save Made to Rise, the debut album from Gemini Evolution.',
+    images: ['/images/releases/gemini-evolution-share.jpg'],
   },
 }
 
