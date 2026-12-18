@@ -1,3 +1,4 @@
+import { ReleaseSpotlight } from '@/components/home/release-spotlight'
 import { createClient } from '@/lib/supabase/server'
 import { HeroSection } from '@/components/home/hero-section'
 import { FeaturedMusicSection } from '@/components/home/featured-music-section'
@@ -20,10 +21,10 @@ async function getSiteStats(): Promise<SiteStats> {
   const totalDownloads = downloadsResult.data?.reduce((sum, s) => sum + (s.download_count || 0), 0) || 0
 
   return {
-    total_members: profilesResult.count || 127,
-    total_songs: songsResult.count || 10,
-    total_downloads: totalDownloads || 3847,
-    total_donors: donorsResult.count || 42,
+    total_members: profilesResult.count ?? 0,
+    total_songs: songsResult.count ?? 0,
+    total_downloads: totalDownloads,
+    total_donors: donorsResult.count ?? 0,
   }
 }
 
@@ -48,6 +49,7 @@ export default async function HomePage() {
 
   return (
     <div className="flex flex-col">
+      <ReleaseSpotlight />
       <HeroSection stats={stats} />
       <FeaturedMusicSection songs={featuredSongs} />
       <HowItWorksSection />
