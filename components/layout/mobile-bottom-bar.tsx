@@ -1,1 +1,56 @@
-J3VzZSBjbGllbnQnCgppbXBvcnQgeyB1c2VFZmZlY3QsIHVzZVN0YXRlIH0gZnJvbSAncmVhY3QnCmltcG9ydCB7IHVzZVBhdGhuYW1lIH0gZnJvbSAnbmV4dC9uYXZpZ2F0aW9uJwppbXBvcnQgeyBtYWRlVG9SaXNlIH0gZnJvbSAnQC9saWIvbWFkZS10by1yaXNlJwppbXBvcnQgeyBCdXR0b24gfSBmcm9tICdAL2NvbXBvbmVudHMvdWkvYnV0dG9uJwppbXBvcnQgeyB1c2VTaWdudXBNb2RhbCB9IGZyb20gJ0AvY29tcG9uZW50cy9zaWdudXAvc2lnbnVwLW1vZGFsLXByb3ZpZGVyJwppbXBvcnQgeyBjcmVhdGVDbGllbnQgfSBmcm9tICdAL2xpYi9zdXBhYmFzZS9jbGllbnQnCmltcG9ydCB0eXBlIHsgVXNlciB9IGZyb20gJ0BzdXBhYmFzZS9zdXBhYmFzZS1qcycKCmV4cG9ydCBmdW5jdGlvbiBNb2JpbGVCb3R0b21CYXIoKSB7CiAgY29uc3QgcGF0aG5hbWUgPSB1c2VQYXRobmFtZSgpCiAgY29uc3QgaXNMYXVuY2hQYWdlID0gcGF0aG5hbWUgPT09ICcvJyB8fCBwYXRobmFtZSA9PT0gbWFkZVRvUmlzZS5wYXRoCiAgY29uc3QgW3VzZXIsIHNldFVzZXJdID0gdXNlU3RhdGU8VXNlciB8IG51bGw+KG51bGwpCiAgY29uc3QgeyBvcGVuTW9kYWwgfSA9IHVzZVNpZ251cE1vZGFsKCkKICBjb25zdCBzdXBhYmFzZSA9IGNyZWF0ZUNsaWVudCgpCgogIHVzZUVmZmVjdCgoKSA9PiB7CiAgICBjb25zdCBnZXRVc2VyID0gYXN5bmMgKCkgPT4gewogICAgICBjb25zdCB7IGRhdGE6IHsgdXNlciB9IH0gPSBhd2FpdCBzdXBhYmFzZS5hdXRoLmdldFVzZXIoKQogICAgICBzZXRVc2VyKHVzZXIpCiAgICB9CiAgICBnZXRVc2VyKCkKCiAgICBjb25zdCB7IGRhdGE6IHsgc3Vic2NyaXB0aW9uIH0gfSA9IHN1cGFiYXNlLmF1dGgub25BdXRoU3RhdGVDaGFuZ2UoKF9ldmVudCwgc2Vzc2lvbikgPT4gewogICAgICBzZXRVc2VyKHNlc3Npb24/LnVzZXIgPz8gbnVsbCkKICAgIH0pCgogICAgcmV0dXJuICgpID0+IHN1YnNjcmlwdGlvbi51bnN1YnNjcmliZSgpCiAgfSwgW3N1cGFiYXNlLmF1dGhdKQoKICBpZiAoaXNMYXVuY2hQYWdlKSB7CiAgICByZXR1cm4gKAogICAgICA8ZGl2IGNsYXNzTmFtZT0ibWQ6aGlkZGVuIGZpeGVkIGJvdHRvbS0wIGxlZnQtMCByaWdodC0wIHotNTAgYm9yZGVyLXQgYm9yZGVyLXdoaXRlLzEwIGJnLVsjMTYwZTE5XSBweC00IHB0LTMgcGItW21heCgwLjc1cmVtLGVudihzYWZlLWFyZWEtaW5zZXQtYm90dG9tKSldIj4KICAgICAgICA8YSBocmVmPXttYWRlVG9SaXNlLnNtYXJ0TGlua30gY2xhc3NOYW1lPSJmbGV4IG1pbi1oLTExIHctZnVsbCBpdGVtcy1jZW50ZXIganVzdGlmeS1jZW50ZXIgcm91bmRlZC1mdWxsIGJnLWFtYmVyLTIwMCBweC01IGZvbnQtc2VtaWJvbGQgdGV4dC1bIzFiMTAxNF0gZm9jdXMtdmlzaWJsZTpvdXRsaW5lIGZvY3VzLXZpc2libGU6b3V0bGluZS0yIGZvY3VzLXZpc2libGU6b3V0bGluZS1vZmZzZXQtMiI+CiAgICAgICAgICBQcmUtc2F2ZSBNYWRlIHRvIFJpc2UKICAgICAgICA8L2E+CiAgICAgIDwvZGl2PgogICAgKQogIH0KCiAgLy8gRG9uJ3Qgc2hvdyBpZiB1c2VyIGlzIGxvZ2dlZCBpbgogIGlmICh1c2VyKSByZXR1cm4gbnVsbAoKICByZXR1cm4gKAogICAgPGRpdiBjbGFzc05hbWU9Im1kOmhpZGRlbiBmaXhlZCBib3R0b20tMCBsZWZ0LTAgcmlnaHQtMCB6LTUwIHAtNCBiZy1iYWNrZ3JvdW5kLzk1IGJhY2tkcm9wLWJsdXIgYm9yZGVyLXQgYm9yZGVyLWJvcmRlciI+CiAgICAgIDxCdXR0b24gCiAgICAgICAgb25DbGljaz17KCkgPT4gb3Blbk1vZGFsKCl9CiAgICAgICAgY2xhc3NOYW1lPSJ3LWZ1bGwgcm91bmRlZC1mdWxsIGJnLXByaW1hcnkgaG92ZXI6YmctcHJpbWFyeS85MCBnbG93LXZpb2xldCIKICAgICAgICBzaXplPSJsZyIKICAgICAgPgogICAgICAgIEpvaW4gRnJlZQogICAgICA8L0J1dHRvbj4KICAgIDwvZGl2PgogICkKfQo=
+'use client'
+
+import { useEffect, useState } from 'react'
+import { usePathname } from 'next/navigation'
+import { madeToRise } from '@/lib/made-to-rise'
+import { Button } from '@/components/ui/button'
+import { useSignupModal } from '@/components/signup/signup-modal-provider'
+import { createClient } from '@/lib/supabase/client'
+import type { User } from '@supabase/supabase-js'
+
+export function MobileBottomBar() {
+  const pathname = usePathname()
+  const isLaunchPage = pathname === '/' || pathname === madeToRise.path
+  const [user, setUser] = useState<User | null>(null)
+  const { openModal } = useSignupModal()
+  const supabase = createClient()
+
+  useEffect(() => {
+    const getUser = async () => {
+      const { data: { user } } = await supabase.auth.getUser()
+      setUser(user)
+    }
+    getUser()
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null)
+    })
+
+    return () => subscription.unsubscribe()
+  }, [supabase.auth])
+
+  if (isLaunchPage) {
+    return (
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-white/10 bg-[#160e19] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <a href={madeToRise.smartLink} className="flex min-h-11 w-full items-center justify-center rounded-full bg-amber-200 px-5 font-semibold text-[#1b1014] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+          Pre-save Made to Rise
+        </a>
+      </div>
+    )
+  }
+
+  // Don't show if user is logged in
+  if (user) return null
+
+  return (
+    <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 p-4 bg-background/95 backdrop-blur border-t border-border">
+      <Button 
+        onClick={() => openModal()}
+        className="w-full rounded-full bg-primary hover:bg-primary/90 glow-violet"
+        size="lg"
+      >
+        Join Free
+      </Button>
+    </div>
+  )
+}
