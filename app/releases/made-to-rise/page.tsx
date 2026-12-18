@@ -23,7 +23,10 @@ export default function MadeToRisePage() {
     image,
     datePublished: album.date,
     numTracks: 15,
-    byArtist: { '@type': 'MusicGroup', name: album.artist, url: 'https://www.thegeminievolution.com/' },
+    albumReleaseType: 'https://schema.org/AlbumRelease',
+    genre: 'Faith-centered music',
+    byArtist: { '@type': 'MusicGroup', '@id': 'https://www.thegeminievolution.com/#artist', name: album.artist, url: 'https://www.thegeminievolution.com/', sameAs: [album.instagram] },
+    track: { '@type': 'MusicRecording', name: album.leadTrack, position: 1, url: `${url}#lead-track` },
     publisher: { '@type': 'Organization', name: album.label, url: album.labelUrl },
   }
   return (
@@ -32,8 +35,20 @@ export default function MadeToRisePage() {
       <ReleaseSpotlight full />
       <section aria-labelledby="album-story" className="mx-auto max-w-3xl space-y-5 px-5 py-12 sm:px-8">
         <h2 id="album-story" className="font-serif text-3xl font-bold">The story behind the album</h2>
-        <p>“I’m Still Standing” opens a 15-track collection about getting back up and holding on to faith. Made to Rise is the first Gemini Evolution album from Table Rock Studios.</p>
-        <p>The songs were written and creatively directed by Drew Callison, with AI-assisted music production.</p>
+        <p>Gemini Evolution is Drew Callison’s faith-centered music project from Branson, Missouri. Made to Rise draws on his life and faith. It’s for anyone who feels they can’t keep going: God hasn’t left you, He loves you, and He can help you stand again.</p>
+        <h3 id="lead-track" className="font-serif text-2xl font-semibold">Start with “I’m Still Standing”</h3>
+        <p>The original recording opens this 15-track debut album.</p>
+        <p>Drew wrote and produced the songs using digital studio tools, including AI-generated vocals and instrumentation.</p>
+        <div className="rounded-2xl border border-white/15 p-5">
+          <h3 className="font-serif text-2xl font-semibold">Where to find the album</h3>
+          <p className="mt-3">Pre-save on Spotify now. The album has been submitted through DistroKid to 25 destinations, including Apple Music, YouTube Music and Amazon Music. Store links will be added when verified.</p>
+          <ul aria-label="Selected release destinations" className="mt-4 flex flex-wrap gap-2">
+            <li><a href={album.smartLink} className="inline-flex min-h-11 items-center rounded-full bg-primary px-4 font-semibold text-primary-foreground">Spotify pre-save</a></li>
+            {['Apple Music', 'YouTube Music', 'Amazon Music'].map((platform) => (
+              <li key={platform} className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-4">{platform} <span className="ml-2 text-sm text-muted-foreground">Scheduled</span></li>
+            ))}
+          </ul>
+        </div>
         <p><a className="underline underline-offset-4" href={album.instagram}>Follow Gemini Evolution on Instagram</a> · <a className="underline underline-offset-4" href={album.labelUrl}>Visit Table Rock Studios</a></p>
       </section>
     </>
