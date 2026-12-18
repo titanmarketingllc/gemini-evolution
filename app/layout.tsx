@@ -22,19 +22,19 @@ const dmSans = DM_Sans({
 })
 
 export const metadata: Metadata = {
-  title: 'Gemini Evolution | Free Music. Free Downloads. Real Community.',
-  description: 'Stream and download music from Gemini Evolution — always free. Join the fan community, support the artist, and be part of something real.',
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://thegeminievolution.com'),
+  title: 'Gemini Evolution | Made to Rise',
+  description: 'Gemini Evolution is a faith-centered music project from Table Rock Studios. Pre-save the debut album Made to Rise, arriving January 8, 2027.',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://www.thegeminievolution.com'),
   openGraph: {
-    title: 'Gemini Evolution | Free Music. Free Downloads. Real Community.',
-    description: 'Stream and download music from Gemini Evolution — always free. Join the fan community, support the artist, and be part of something real.',
+    title: 'Gemini Evolution | Made to Rise',
+    description: 'Gemini Evolution is a faith-centered music project from Table Rock Studios. Pre-save the debut album Made to Rise, arriving January 8, 2027.',
     type: 'website',
-    images: ['/images/og-image.jpg'],
+    images: ['/images/releases/made-to-rise.jpg'],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Gemini Evolution | Free Music. Free Downloads. Real Community.',
-    description: 'Stream and download music from Gemini Evolution — always free.',
+    title: 'Gemini Evolution | Made to Rise',
+    description: 'Pre-save Made to Rise, the debut album from Gemini Evolution.',
   },
 }
 

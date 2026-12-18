@@ -1,12 +1,16 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { usePathname } from 'next/navigation'
+import { madeToRise } from '@/lib/made-to-rise'
 import { Button } from '@/components/ui/button'
 import { useSignupModal } from '@/components/signup/signup-modal-provider'
 import { createClient } from '@/lib/supabase/client'
 import type { User } from '@supabase/supabase-js'
 
 export function MobileBottomBar() {
+  const pathname = usePathname()
+  const isLaunchPage = pathname === '/' || pathname === madeToRise.path
   const [user, setUser] = useState<User | null>(null)
   const { openModal } = useSignupModal()
   const supabase = createClient()
@@ -24,6 +28,16 @@ export function MobileBottomBar() {
 
     return () => subscription.unsubscribe()
   }, [supabase.auth])
+
+  if (isLaunchPage) {
+    return (
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-white/10 bg-[#160e19] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <a href={madeToRise.smartLink} className="flex min-h-11 w-full items-center justify-center rounded-full bg-amber-200 px-5 font-semibold text-[#1b1014] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+          Pre-save Made to Rise
+        </a>
+      </div>
+    )
+  }
 
   // Don't show if user is logged in
   if (user) return null

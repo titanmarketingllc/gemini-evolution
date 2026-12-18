@@ -1,7 +1,9 @@
 import Link from 'next/link'
-import { Music2, Instagram, Youtube, Facebook } from 'lucide-react'
+import { Music2, Instagram } from 'lucide-react'
+import { madeToRise } from '@/lib/made-to-rise'
 
 const footerLinks = [
+  { href: madeToRise.path, label: 'Made to Rise' },
   { href: '/music', label: 'Music' },
   { href: '/about', label: 'About' },
   { href: '/community', label: 'Community' },
@@ -9,10 +11,8 @@ const footerLinks = [
 ]
 
 const socialLinks = [
-  { href: 'https://spotify.com', label: 'Spotify', icon: Music2 },
-  { href: 'https://instagram.com', label: 'Instagram', icon: Instagram },
-  { href: 'https://youtube.com', label: 'YouTube', icon: Youtube },
-  { href: 'https://facebook.com', label: 'Facebook', icon: Facebook },
+  { href: madeToRise.smartLink, label: 'Pre-save Made to Rise', icon: Music2 },
+  { href: madeToRise.instagram, label: 'Gemini Evolution on Instagram', icon: Instagram },
 ]
 
 export function Footer() {
@@ -63,7 +63,7 @@ export function Footer() {
         {/* Copyright */}
         <div className="mt-8 pt-8 border-t border-border text-center">
           <p className="text-sm text-muted-foreground">
-            &copy; {new Date().getFullYear()} Table Rock Studios. All rights reserved.
+            &copy; {new Date().getFullYear()} <a href={madeToRise.labelUrl} className="underline underline-offset-4">Table Rock Studios</a>. All rights reserved.
           </p>
         </div>
       </div>

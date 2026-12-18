@@ -1,15 +1,12 @@
 'use client'
 
-import { Music2, Apple, Youtube, Instagram, Facebook } from 'lucide-react'
+import { Instagram, Music2 } from 'lucide-react'
+import { madeToRise } from '@/lib/made-to-rise'
 import { Button } from '@/components/ui/button'
 
 const socials = [
-  { name: 'Spotify', icon: Music2, href: 'https://spotify.com', color: '#1DB954' },
-  { name: 'Apple Music', icon: Apple, href: 'https://music.apple.com', color: '#FA233B' },
-  { name: 'YouTube', icon: Youtube, href: 'https://youtube.com', color: '#FF0000' },
-  { name: 'Instagram', icon: Instagram, href: 'https://instagram.com', color: '#E4405F' },
-  { name: 'TikTok', icon: Music2, href: 'https://tiktok.com', color: '#000000' },
-  { name: 'Facebook', icon: Facebook, href: 'https://facebook.com', color: '#1877F2' },
+  { name: 'Instagram', icon: Instagram, href: madeToRise.instagram },
+  { name: 'Pre-save on Spotify', icon: Music2, href: madeToRise.smartLink },
 ]
 
 export function SocialFollowSection() {
@@ -25,7 +22,7 @@ export function SocialFollowSection() {
     }).catch(() => {})
 
     // Open in new tab
-    window.open(href, '_blank')
+    window.open(href, '_blank', 'noopener,noreferrer')
   }
 
   return (
