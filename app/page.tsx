@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { ReleaseSpotlight } from '@/components/home/release-spotlight'
 import Link from 'next/link'
 import { madeToRise as album } from '@/lib/made-to-rise'
+import { FounderPhoto } from '@/components/founder-photo'
 
 const home = 'https://www.thegeminievolution.com/'
 export const metadata: Metadata = {
@@ -22,10 +23,14 @@ export default function HomePage() {
       <ReleaseSpotlight />
       <section aria-labelledby="about-the-artist" className="mx-auto w-full max-w-3xl px-5 py-14 sm:px-8 sm:py-20">
         <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-amber-200">From Branson, Missouri</p>
-        <h2 id="about-the-artist" className="font-serif text-3xl font-bold sm:text-4xl">About Gemini Evolution</h2>
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+          <FounderPhoto size={128} className="h-28 w-28 shrink-0 sm:h-32 sm:w-32" />
+          <h2 id="about-the-artist" className="font-serif text-3xl font-bold sm:text-4xl">About Gemini Evolution</h2>
+        </div>
         <p className="mt-5 text-lg text-muted-foreground">Gemini Evolution is Drew Callison’s faith-centered music project. Made to Rise draws on his life and faith, with songs for anyone who needs a reason to get back up.</p>
         <p className="mt-4 text-muted-foreground">Drew wrote and produced the songs using digital studio tools, including AI-generated vocals and instrumentation.</p>
         <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
+          <Link href="/about" className="inline-flex min-h-11 items-center underline underline-offset-4">Meet Drew</Link>
           <Link href={album.path} className="inline-flex min-h-11 items-center underline underline-offset-4">Read the album story</Link>
           <a href={album.instagram} className="inline-flex min-h-11 items-center underline underline-offset-4">Follow Gemini Evolution on Instagram</a>
         </div>

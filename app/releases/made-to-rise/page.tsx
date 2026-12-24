@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { FounderPhoto } from '@/components/founder-photo'
 import { ReleaseSpotlight } from '@/components/home/release-spotlight'
 import { madeToRise as album } from '@/lib/made-to-rise'
 
@@ -34,7 +35,10 @@ export default function MadeToRisePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
       <ReleaseSpotlight full />
       <section aria-labelledby="album-story" className="mx-auto max-w-3xl space-y-5 px-5 py-12 sm:px-8">
-        <h2 id="album-story" className="font-serif text-3xl font-bold">The story behind the album</h2>
+        <div className="flex items-center gap-5">
+          <FounderPhoto size={96} className="h-20 w-20 shrink-0 sm:h-24 sm:w-24" />
+          <h2 id="album-story" className="font-serif text-3xl font-bold">The story behind the album</h2>
+        </div>
         <p>Gemini Evolution is Drew Callison’s faith-centered music project from Branson, Missouri. Made to Rise draws on his life and faith. It’s for anyone who feels they can’t keep going: God hasn’t left you, He loves you, and He can help you stand again.</p>
         <h3 id="lead-track" className="font-serif text-2xl font-semibold">Start with “I’m Still Standing”</h3>
         <p>The original recording opens this 15-track debut album.</p>
