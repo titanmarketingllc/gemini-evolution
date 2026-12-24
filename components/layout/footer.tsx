@@ -1,16 +1,13 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
 import { Music2, Instagram } from 'lucide-react'
 import { madeToRise } from '@/lib/made-to-rise'
 
 const footerLinks = [
+  { href: '/', label: 'Home' },
   { href: madeToRise.path, label: 'Made to Rise' },
-  { href: '/music', label: 'Music' },
   { href: '/about', label: 'About' },
-  { href: '/community', label: 'Community' },
-  { href: '/support', label: 'Support' },
 ]
 
 const socialLinks = [
@@ -19,7 +16,7 @@ const socialLinks = [
 ]
 
 export function Footer() {
-  const links = usePathname() === '/' ? footerLinks.slice(0, 1) : footerLinks
+  const links = footerLinks
   return (
     <footer className="border-t border-border bg-card pb-24 md:pb-0">
       <div className="container mx-auto px-4 py-12">

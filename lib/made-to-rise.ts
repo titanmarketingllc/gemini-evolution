@@ -11,4 +11,5 @@ export const madeToRise = {
   smartLink: 'https://distrokid.com/hyperfollow/geminievolution/made-to-rise',
   labelUrl: 'https://tablerockstudios.com/',
   instagram: 'https://www.instagram.com/gemini.evolution/',
+  giving: '20% of the proceeds go to Bloom Church to further God’s work in our community, our country and the world.',
 } as const

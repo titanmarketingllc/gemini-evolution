@@ -43,11 +43,12 @@ export default function MadeToRisePage() {
         <h3 id="lead-track" className="font-serif text-2xl font-semibold">Start with “I’m Still Standing”</h3>
         <p>The original recording opens this 15-track debut album.</p>
         <p>Drew wrote and produced the songs using digital studio tools, including AI-generated vocals and instrumentation.</p>
+        <p className="rounded-2xl border border-amber-200/30 bg-amber-200/5 p-5 text-amber-100">{album.giving}</p>
         <div className="rounded-2xl border border-white/15 p-5">
           <h3 className="font-serif text-2xl font-semibold">Where to find the album</h3>
           <p className="mt-3">Pre-save on Spotify now. The album has been submitted through DistroKid to 25 destinations, including Apple Music, YouTube Music and Amazon Music. Store links will be added when verified.</p>
           <ul aria-label="Selected release destinations" className="mt-4 flex flex-wrap gap-2">
-            <li><a href={album.smartLink} className="inline-flex min-h-11 items-center rounded-full bg-primary px-4 font-semibold text-primary-foreground">Spotify pre-save</a></li>
+            <li><a href={album.smartLink} className="inline-flex min-h-11 items-center rounded-full bg-amber-200 px-4 font-semibold text-[#1b1014] hover:bg-amber-100">Spotify pre-save</a></li>
             {['Apple Music', 'YouTube Music', 'Amazon Music'].map((platform) => (
               <li key={platform} className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-4">{platform} <span className="ml-2 text-sm text-muted-foreground">Scheduled</span></li>
             ))}

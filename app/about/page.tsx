@@ -45,6 +45,7 @@ export default function AboutPage() {
         <div className="mt-10 space-y-5 text-lg">
           <p>Gemini Evolution is Drew Callison’s faith-centered music project, released on {album.label}. {album.title} draws on his life and faith. It’s for anyone who feels they can’t keep going: God hasn’t left you, He loves you, and He can help you stand again.</p>
           <p className="text-muted-foreground">Drew wrote and produced the songs using digital studio tools, including AI-generated vocals and instrumentation.</p>
+          <p className="text-amber-100">{album.giving}</p>
           <p>The debut album, <Link href={album.path} className="underline underline-offset-4">{album.title}</Link>, opens with “{album.leadTrack}” and arrives {album.dateLabel}.</p>
         </div>
         <div className="mt-10 flex flex-wrap gap-4">
