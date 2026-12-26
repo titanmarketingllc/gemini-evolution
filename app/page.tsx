@@ -29,7 +29,6 @@ export default function HomePage() {
         </div>
         <p className="mt-5 text-lg text-muted-foreground">Gemini Evolution is Drew Callison’s faith-centered music project. Made to Rise draws on his life and faith, with songs for anyone who needs a reason to get back up.</p>
         <p className="mt-4 text-muted-foreground">Drew wrote and produced the songs using digital studio tools, including AI-generated vocals and instrumentation.</p>
-        <p className="mt-4 text-amber-100">{album.giving}</p>
         <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
           <Link href="/about" className="inline-flex min-h-11 items-center underline underline-offset-4">Meet Drew</Link>
           <Link href={album.path} className="inline-flex min-h-11 items-center underline underline-offset-4">Read the album story</Link>
