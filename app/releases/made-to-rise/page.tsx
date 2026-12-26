@@ -43,7 +43,6 @@ export default function MadeToRisePage() {
         <h3 id="lead-track" className="font-serif text-2xl font-semibold">Start with “I’m Still Standing”</h3>
         <p>The original recording opens this 15-track debut album.</p>
         <p>Drew wrote and produced the songs using digital studio tools, including AI-generated vocals and instrumentation.</p>
-        <p className="rounded-2xl border border-amber-200/30 bg-amber-200/5 p-5 text-amber-100">{album.giving}</p>
         <div className="rounded-2xl border border-white/15 p-5">
           <h3 className="font-serif text-2xl font-semibold">Where to find the album</h3>
           <p className="mt-3">Pre-save on Spotify now. The album has been submitted through DistroKid to 25 destinations, including Apple Music, YouTube Music and Amazon Music. Store links will be added when verified.</p>
