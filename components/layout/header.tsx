@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { Menu, X } from 'lucide-react'
-import { madeToRise } from '@/lib/made-to-rise'
+import { madeToRise, release } from '@/lib/made-to-rise'
 
 const links = [
   { href: '/', label: 'Home' },
@@ -31,8 +31,8 @@ export function Header() {
           </nav>
 
           <div className="hidden md:flex items-center">
-            <a href={madeToRise.smartLink} className="inline-flex min-h-10 items-center rounded-full border border-border px-4 text-sm font-semibold hover:bg-accent">
-              Pre-save on Spotify
+            <a href={release.href} className="inline-flex min-h-10 items-center rounded-full border border-border px-4 text-sm font-semibold hover:bg-accent">
+              {release.cta}
             </a>
           </div>
 
@@ -49,7 +49,7 @@ export function Header() {
                   {item.label}
                 </Link>
               ))}
-              <a href={madeToRise.smartLink} className="text-base font-semibold text-amber-200">Pre-save on Spotify</a>
+              <a href={release.href} className="text-base font-semibold text-amber-200">{release.cta}</a>
             </div>
           </nav>
         )}

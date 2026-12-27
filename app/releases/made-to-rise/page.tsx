@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 import { FounderPhoto } from '@/components/founder-photo'
 import { ReleaseSpotlight } from '@/components/home/release-spotlight'
-import { madeToRise as album } from '@/lib/made-to-rise'
+import { madeToRise as album, release } from '@/lib/made-to-rise'
 
 const title = 'Made to Rise | Gemini Evolution'
-const description = 'Made to Rise, the debut album from Gemini Evolution, arrives January 8, 2027 on Table Rock Studios. Pre-save the album featuring “I’m Still Standing.”'
+const description = release.albumDescription
 const url = `https://www.thegeminievolution.com${album.path}`
 const image = `https://www.thegeminievolution.com${album.cover}`
 const shareImage = 'https://www.thegeminievolution.com/images/releases/made-to-rise-share.jpg'
@@ -20,6 +20,8 @@ export default function MadeToRisePage() {
     '@context': 'https://schema.org',
     '@type': 'MusicAlbum',
     name: album.title,
+    description: release.albumDescription,
+    ...(release.verifiedStores.length ? { sameAs: release.verifiedStores.map(store => store.href) } : {}),
     url,
     image,
     datePublished: album.date,
@@ -45,12 +47,15 @@ export default function MadeToRisePage() {
         <p>Drew wrote and produced the songs using digital studio tools, including AI-generated vocals and instrumentation.</p>
         <div className="rounded-2xl border border-white/15 p-5">
           <h3 className="font-serif text-2xl font-semibold">Where to find the album</h3>
-          <p className="mt-3">Pre-save on Spotify now. The album has been submitted through DistroKid to 25 destinations, including Apple Music, YouTube Music and Amazon Music. Store links will be added when verified.</p>
+          <p className="mt-3">{release.storeHeading}</p>
           <ul aria-label="Selected release destinations" className="mt-4 flex flex-wrap gap-2">
-            <li><a href={album.smartLink} className="inline-flex min-h-11 items-center rounded-full bg-amber-200 px-4 font-semibold text-[#1b1014] hover:bg-amber-100">Spotify pre-save</a></li>
-            {['Apple Music', 'YouTube Music', 'Amazon Music'].map((platform) => (
+            <li><a href={release.href} className="inline-flex min-h-11 items-center rounded-full bg-amber-200 px-4 font-semibold text-[#1b1014] hover:bg-amber-100">{release.listing}</a></li>
+            {release.phase === 'presave' ? ['Apple Music', 'YouTube Music', 'Amazon Music'].map((platform) => (
               <li key={platform} className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-4">{platform} <span className="ml-2 text-sm text-muted-foreground">Scheduled</span></li>
+            )) : release.verifiedStores.filter(store => release.phase !== 'live' || store.id !== 'spotify').map(store => (
+              <li key={store.id}><a href={store.href} className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-4 font-medium hover:bg-white/10 focus-visible:outline focus-visible:outline-2">Listen on {store.name}</a></li>
             ))}
+            {release.phase === 'live' ? <li><a href={album.smartLink} className="inline-flex min-h-11 items-center underline underline-offset-4 px-4">All release destinations</a></li> : null}
           </ul>
         </div>
         <p><a className="underline underline-offset-4" href={album.instagram}>Follow Gemini Evolution on Instagram</a> · <a className="underline underline-offset-4" href={album.labelUrl}>Visit Table Rock Studios</a></p>

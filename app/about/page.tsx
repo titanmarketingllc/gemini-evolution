@@ -1,13 +1,13 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { FounderPhoto } from '@/components/founder-photo'
-import { madeToRise as album } from '@/lib/made-to-rise'
+import { madeToRise as album, release } from '@/lib/made-to-rise'
 
 const url = 'https://www.thegeminievolution.com/about'
 
 export const metadata: Metadata = {
   title: 'About Gemini Evolution | Drew Callison',
-  description: 'Gemini Evolution is Drew Callison’s faith-centered music project from Branson, Missouri, on Table Rock Studios. His debut album Made to Rise arrives January 8, 2027.',
+  description: release.aboutDescription,
   alternates: { canonical: url },
   openGraph: {
     title: 'About Gemini Evolution | Drew Callison',
@@ -45,10 +45,10 @@ export default function AboutPage() {
         <div className="mt-10 space-y-5 text-lg">
           <p>Gemini Evolution is Drew Callison’s faith-centered music project, released on {album.label}. {album.title} draws on his life and faith. It’s for anyone who feels they can’t keep going: God hasn’t left you, He loves you, and He can help you stand again.</p>
           <p className="text-muted-foreground">Drew wrote and produced the songs using digital studio tools, including AI-generated vocals and instrumentation.</p>
-          <p>The debut album, <Link href={album.path} className="underline underline-offset-4">{album.title}</Link>, opens with “{album.leadTrack}” and arrives {album.dateLabel}.</p>
+          <p>The debut album, <Link href={album.path} className="underline underline-offset-4">{album.title}</Link>, opens with “{album.leadTrack}” and {release.dateVerb} {album.dateLabel}.</p>
         </div>
         <div className="mt-10 flex flex-wrap gap-4">
-          <a href={album.smartLink} className="inline-flex min-h-11 items-center rounded-full bg-amber-200 px-5 font-semibold text-[#1b1014] hover:bg-amber-100">Pre-save {album.title}</a>
+          <a href={release.href} className="inline-flex min-h-11 items-center rounded-full bg-amber-200 px-5 font-semibold text-[#1b1014] hover:bg-amber-100">{release.shortCta}</a>
           <a href={album.instagram} className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-5">Follow on Instagram</a>
         </div>
       </section>

@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { Music2, Instagram } from 'lucide-react'
-import { madeToRise } from '@/lib/made-to-rise'
+import { madeToRise, release } from '@/lib/made-to-rise'
 
 const footerLinks = [
   { href: '/', label: 'Home' },
@@ -11,7 +11,7 @@ const footerLinks = [
 ]
 
 const socialLinks = [
-  { href: madeToRise.smartLink, label: 'Pre-save Made to Rise', icon: Music2 },
+  { href: release.href, label: release.shortCta, icon: Music2 },
   { href: madeToRise.instagram, label: 'Gemini Evolution on Instagram', icon: Instagram },
 ]
 

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { ReleaseSpotlight } from '@/components/home/release-spotlight'
 import Link from 'next/link'
-import { madeToRise as album } from '@/lib/made-to-rise'
+import { madeToRise as album, release } from '@/lib/made-to-rise'
 import { FounderPhoto } from '@/components/founder-photo'
 
 const home = 'https://www.thegeminievolution.com/'
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: home },
   openGraph: {
     title: 'Gemini Evolution | Made to Rise',
-    description: 'Gemini Evolution is a faith-centered music project from Table Rock Studios. Pre-save the debut album Made to Rise, arriving January 8, 2027.',
+    description: release.homeDescription,
     url: home,
     type: 'website',
     images: [{ url: '/images/releases/gemini-evolution-share.jpg', width: 1200, height: 630, alt: 'Gemini Evolution and the Made to Rise album cover' }],
