@@ -6,10 +6,36 @@ import {FounderFixturePanel} from './founder-fixture-panel'
 export const dynamic='force-dynamic'
 export const metadata:Metadata={title:'Founders Wall | Gemini Evolution',description:'A lasting thank-you to those who stood with Gemini Evolution from its beginning.',robots:{index:false,follow:false}}
 const examples=[
- {name:'Sample Founder One',initials:'01',visual:'linear-gradient(145deg,#20443f,#708b73,#142737)',link:'Favorite charity · example display only',kind:'Charity'},
- {name:'Sample Founder Two',initials:'02',visual:'linear-gradient(145deg,#142737,#436577,#d5a15c)',link:'Social profile · example display only',kind:'Social'},
- {name:'Sample Founder Three',initials:'03',visual:'linear-gradient(145deg,#332f42,#8a7359,#15352c)',link:'No external link selected',kind:'Private'},
+ {name:'Sample Founder One',initials:'01',hair:'#3b2b22',skin:'#dfab82',shirt:'#324c4b',visual:'linear-gradient(145deg,#20443f,#708b73,#142737)',link:'Favorite charity · example display only',kind:'Charity'},
+ {name:'Sample Founder Two',initials:'02',hair:'#24242c',skin:'#b97952',shirt:'#537382',visual:'linear-gradient(145deg,#142737,#436577,#d5a15c)',link:'Social profile · example display only',kind:'Social'},
+ {name:'Sample Founder Three',initials:'03',hair:'#784c32',skin:'#efbc9b',shirt:'#b18c65',visual:'linear-gradient(145deg,#332f42,#8a7359,#15352c)',link:'No external link selected',kind:'Private'},
 ]
+// Three hand-drawn illustrative portraits, not photographs or representations of real people.
+// They are rendered only inside the preview concept gate below.
+function SamplePortrait({person}:{person:typeof examples[number]}){
+ const i=person.initials
+ return <svg viewBox="0 0 160 160" role="img" aria-label="Illustrated fictional adult profile" className="h-full w-full">
+  <rect width="160" height="160" fill="#24403c" opacity=".16"/>
+  <circle cx="117" cy="36" r="42" fill="#e0bd8b" opacity=".15"/>
+  <path d="M0 116 58 67l38 49 33-37 31 27v54H0Z" fill="#0d1722" opacity=".12"/>
+  {i==='01'&&<path d="M42 105Q29 56 47 27Q74 8 107 27Q132 45 114 110L98 118 55 116Z" fill={person.hair}/>}
+  {i==='03'&&<path d="M37 57Q42 25 67 21Q111 13 124 54L119 106 96 111 54 105Z" fill={person.hair}/>}
+  <path d="M12 160Q18 127 49 119L67 109H93L112 119Q145 129 151 160Z" fill={person.shirt}/>
+  <path d="M65 93v26q14 12 29 0V93Z" fill={person.skin}/>
+  <path d="M65 101v12q13 4 29-5V95Z" fill="#9b5239" opacity=".24"/>
+  <ellipse cx="47" cy="75" rx="7" ry="10" fill={person.skin}/><ellipse cx="113" cy="75" rx="7" ry="10" fill={person.skin}/>
+  <path d="M49 58Q50 30 80 30Q111 32 112 59L109 84Q102 108 80 112Q58 108 51 84Z" fill={person.skin}/>
+  {i==='01'?<path d="M46 64Q43 39 57 29Q89 12 112 36Q118 50 111 65L105 52Q79 52 66 41Q53 47 49 64Z" fill={person.hair}/>:i==='02'?<path d="M45 63Q39 48 49 35Q63 19 83 24Q103 21 113 34Q123 48 113 65L108 50Q81 54 61 45L52 60Z" fill={person.hair}/>:<path d="M45 63Q40 46 54 30Q70 17 91 24Q112 26 118 45L111 68Q112 46 94 41Q71 55 51 57Z" fill={person.hair}/>}
+  <path d="M59 69q6-5 13-1M88 68q7-4 13 1" fill="none" stroke={person.hair} strokeWidth="2.2" strokeLinecap="round"/>
+  <ellipse cx="66" cy="76" rx="2.4" ry="2.9" fill="#2b2926"/><ellipse cx="94" cy="76" rx="2.4" ry="2.9" fill="#2b2926"/>
+  <path d="m80 76-3 11 5 1" fill="none" stroke="#8f523d" opacity=".75" strokeWidth="1.4" strokeLinecap="round"/>
+  <path d="M72 95q8 6 16 0" fill="none" stroke="#8c4439" strokeWidth="1.7" strokeLinecap="round"/>
+  {i==='02'&&<path d="M57 88q8 8 14 9l9 4 9-4q10-4 14-9-3 19-23 24-20-5-23-24Z" fill={person.hair} opacity=".55"/>}
+  {i==='01'&&<><path d="M45 73q-7 24 8 42l8-6q-5-13-4-26" fill={person.hair}/><path d="M112 74q7 18-9 41l-8-5 9-26" fill={person.hair}/></>}
+  {i==='03'&&<><circle cx="50" cy="90" r="3" fill="#e6ae68"/><circle cx="110" cy="90" r="3" fill="#e6ae68"/></>}
+  <path d="M55 122q25 20 50 0" fill="none" stroke="#f7f1e7" strokeWidth="2" opacity=".5"/>
+ </svg>
+}
 export default function FounderWallPage(){
  const fixture=!!getVipConfig(process.env)
  const concept=showFoundersConcept(process.env)
@@ -45,7 +71,7 @@ export default function FounderWallPage(){
       <p className="ge-kicker">Design demonstration • Fictional profiles only</p><p className="text-sm text-[#c6d1d3]">These illustrations and names are examples of the future layout, not actual supporters or endorsements. No external link is active.</p>
       <div className="mt-5 grid gap-4 md:grid-cols-3">
        {examples.map(x=><article key={x.name} className="rounded-lg border border-[#d5a15c]/30 bg-[#0d1722] p-5 text-center">
-        <div aria-hidden="true" className="mx-auto grid aspect-square w-full max-w-[148px] place-items-center rounded-full border border-[#d5a15c]/60 font-serif text-4xl text-[#f7f1e7]" style={{background:x.visual}}>{x.initials}</div>
+        <div aria-hidden="true" className="mx-auto aspect-square w-full max-w-[148px] overflow-hidden rounded-full border border-[#d5a15c]/60" style={{background:x.visual}}><SamplePortrait person={x}/></div>
         <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-[#d5a15c]">Fictional sample</p>
         <h3 className="mt-2">{x.name}</h3><span className="mt-4 inline-flex rounded-full border border-[#d5a15c]/35 px-3 py-2 text-sm text-[#c6d1d3]">{x.link}</span>
        </article>)}
