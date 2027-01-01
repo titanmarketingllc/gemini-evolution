@@ -1,0 +1,25 @@
+# PREVIEW/LOCAL SYNTHETIC FIXTURE ONLY. All entries are placeholders.
+VIP_STAGE_ENABLED=false
+VIP_MODE=
+VIP_SUPABASE_URL=
+VIP_SUPABASE_ANON_KEY=
+VIP_SUPABASE_SERVICE_ROLE_KEY=
+VIP_STRIPE_TEST_KEY=
+VIP_STRIPE_TEST_WEBHOOK_SECRET=
+VIP_CODE_HMAC_KEY=
+VIP_FIXTURE_PRICE_ID=
+VIP_FIXTURE_PRICE_CENTS=999
+# Stripe test Price IDs only; not actual production or test values.
+VIP_FIXTURE_FOUNDER_PRICE_ID=
+VIP_FIXTURE_FOUNDER_PRICE_CENTS=2999
+VIP_FIXTURE_SITE_ORIGIN=
+VIP_TEST_IDENTITIES=
+# Preview Next.js auth provider must target the SAME new isolated fixture database.
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+
+# Optional fixture-only moderator emails, subset of VIP_TEST_IDENTITIES.
+VIP_FIXTURE_MODERATOR_IDENTITIES=
+
+# Optional fixture-only owner administrator email, independently seeded DB role.
+VIP_FIXTURE_ADMIN_IDENTITIES=
