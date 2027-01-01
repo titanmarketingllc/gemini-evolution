@@ -1,12 +1,12 @@
 'use client'
 
 import { Instagram, Music2 } from 'lucide-react'
-import { madeToRise } from '@/lib/made-to-rise'
+import { madeToRise, release } from '@/lib/made-to-rise'
 import { Button } from '@/components/ui/button'
 
 const socials = [
   { name: 'Instagram', icon: Instagram, href: madeToRise.instagram },
-  { name: 'Pre-save on Spotify', icon: Music2, href: madeToRise.smartLink },
+  { name: release.cta, icon: Music2, href: release.href },
 ]
 
 export function SocialFollowSection() {
