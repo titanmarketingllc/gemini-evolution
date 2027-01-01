@@ -60,6 +60,28 @@ function FounderStoryPhoto({photo}: {photo: keyof typeof founderPhotos}) {
   </figure>
 }
 
+const familyAlbum = [
+  { file: 'drew-callison-family-group', alt: 'Drew Callison and a group of smiling family members posing for a photograph', caption: 'Together with family' },
+  { file: 'drew-callison-personal-portrait-together', alt: 'Drew Callison and a smiling woman sharing a close embrace', caption: 'A moment together', feature: true },
+  { file: 'drew-callison-arcade-moment', alt: 'Drew Callison and a smiling child beside an arcade game', caption: 'Making memories' },
+  { file: 'drew-callison-pier-moment', alt: 'Drew Callison smiling with a child beside a railing overlooking the ocean', caption: 'By the ocean' },
+  { file: 'drew-callison-boating-moment', alt: 'Drew Callison and a smiling older woman seated together on a boat', caption: 'Out on the water' },
+] as const
+
+function FamilyAlbum() {
+  return <div className="ge-family-album" aria-label="Family photo album">
+    {familyAlbum.map((photo, index) => {
+      const path = '/images/artist/' + photo.file
+      const sizes = index === 0 ? '(max-width: 639px) calc(100vw - 80px), 43vw' : index === 1 ? '(max-width: 639px) 40vw, 43vw' : '(max-width: 639px) 40vw, 30vw'
+      return <figure key={photo.file} className={'ge-family-album-tile' + (index < 2 ? ' ge-family-album-feature' : '')}>
+        <picture><source type="image/webp" srcSet={path + '-360.webp 360w, ' + path + '-720.webp 720w, ' + path + '-960.webp 960w'} sizes={sizes} />
+        <img src={path + '-720.webp'} width={720} height={540} loading="lazy" decoding="async" alt={photo.alt} /></picture>
+        <figcaption>{photo.caption}</figcaption>
+      </figure>
+    })}
+  </div>
+}
+
 export default function AboutPage() {
   return <div className="ge-experience ge-founder-story">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema).replace(/</g, '\\u003c') }} />
@@ -79,6 +101,7 @@ export default function AboutPage() {
       <div className="ge-founder-family">
         <div><p className="ge-kicker">Family &amp; gratitude</p><h2>Time together.</h2></div>
         <FounderStoryPhoto photo="family" />
+        <FamilyAlbum />
       </div>
     </section>
     <div className="ge-long-story-wrap"><article className="ge-shell ge-long-story" id="my-story">
