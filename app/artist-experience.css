@@ -173,3 +173,11 @@
 .ge-founder-photo figcaption span{color:#825829;text-transform:uppercase;letter-spacing:.08em;font-weight:700;font-size:9px}
 @media(min-width:640px) and (max-width:900px){.ge-founder-photo{max-width:560px}}
 @media(max-width:639px){.ge-founder-photo{margin-top:22px}.ge-founder-photo figcaption{font-size:11px}}
+
+/* Family photograph stays within the biographical journey, separate from the testimony. */
+.ge-founder-family{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(20px,5vw,65px);align-items:center;margin-block:38px 15px;padding:clamp(20px,4vw,42px);border:1px solid #d5a15c32;border-radius:5px;background:#142737}
+.ge-founder-family .ge-founder-photo{margin:0;max-width:650px;justify-self:end;width:100%}
+.ge-founder-family .ge-founder-photo picture{border-color:#d5a15c40;background:#0d1722;box-shadow:0 14px 32px #0003}
+.ge-founder-family .ge-founder-photo figcaption{color:var(--ge-text-muted)}
+.ge-founder-family .ge-founder-photo figcaption span{color:var(--ge-gold)}
+@media(max-width:639px){.ge-founder-family{grid-template-columns:1fr;gap:18px;padding:16px;margin-top:26px}.ge-founder-family .ge-founder-photo{justify-self:stretch}}
