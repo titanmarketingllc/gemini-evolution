@@ -10,7 +10,7 @@ const title = 'Press & Media | Gemini Evolution'
 const url = 'https://www.thegeminievolution.com/press'
 const description = 'Official artist bio, press photos, album information and a preview of Made to Rise by Gemini Evolution, the faith-centered music project of Drew Callison.'
 const shareImage = 'https://www.thegeminievolution.com/images/releases/made-to-rise-share.jpg'
-const studioContact = 'https://tablerockstudios.com/#contact'
+const studioContact = 'mailto:hello@tablerockstudios.com'
 export const metadata: Metadata = {
   title, description, alternates: { canonical: url },
   openGraph: { title, description, url, type: 'website', images: [{url: shareImage, width: 1200, height: 630, alt: 'Gemini Evolution Made to Rise album artwork'}] },
@@ -51,7 +51,7 @@ export default function PressPage() {
         <a href="/images/drew-callison.jpg" download="Gemini-Evolution-Drew-Callison.jpg"><span className="ge-feature-icon"><Download size={23} aria-hidden="true"/></span><span><strong>Authentic artist portrait</strong><small>JPEG · 1500 × 1500</small></span><ArrowRight size={19} aria-hidden="true"/></a>
         <a href={album.cover} download="Gemini-Evolution-Made-to-Rise-Cover.jpg"><span className="ge-feature-icon"><Download size={23} aria-hidden="true"/></span><span><strong>Made to Rise cover art</strong><small>Website JPEG · album artwork</small></span><ArrowRight size={19} aria-hidden="true"/></a>
       </div>
-      <div className="ge-hero-actions"><a href={studioContact} className="ge-button ge-button-outline">Contact Table Rock Studios <ArrowRight size={18} aria-hidden="true"/></a></div>
+      <div className="ge-hero-actions"><a href={studioContact} className="ge-button ge-button-outline">Email Table Rock Studios <ArrowRight size={18} aria-hidden="true"/></a></div>
     </section>
     <PlatformGrid />
     <section className="ge-shell ge-connect"><p className="ge-kicker">Official profiles</p><h2>Connect with the artist.</h2><SocialLinks /></section>
