@@ -1,8 +1,8 @@
 'use client'
 import { useCallback,useEffect,useState,type FormEvent } from 'react'
 type Status={state:string;orderId?:string;offer?:'standard'|'founders'}
-const inputStyle='mt-1 w-full rounded-md border border-border bg-background px-3 py-3 text-foreground'
-const buttonStyle='min-h-11 rounded-full bg-primary px-5 font-semibold text-primary-foreground disabled:opacity-50'
+const inputStyle='mt-1 w-full rounded-md border border-[#d5a15c]/35 bg-[#0d1722] px-3 py-3 text-[#f7f1e7]'
+const buttonStyle='min-h-11 rounded-full bg-[#1ed760] px-5 font-semibold text-[#092419] disabled:opacity-50'
 const finished=new Set(['paid','comped'])
 async function post(path:string,body:unknown){
  const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',cache:'no-store',body:JSON.stringify(body)})
@@ -45,17 +45,17 @@ export function VipFixtureForm(){
  const pending=['reserved','checkout_pending','awaiting_payment'].includes(status.state)
  return <div className="mt-7 space-y-6">
   {!signedIn ? <form onSubmit={login} className="space-y-4">
-   <label className="block text-sm font-semibold text-foreground">Fixture email<input className={inputStyle} type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} required maxLength={120}/></label>
-   <label className="block text-sm font-semibold text-foreground">Fixture password<input className={inputStyle} type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required maxLength={200}/></label>
+   <label className="block text-sm font-semibold text-[#f7f1e7]">Fixture email<input className={inputStyle} type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} required maxLength={120}/></label>
+   <label className="block text-sm font-semibold text-[#f7f1e7]">Fixture password<input className={inputStyle} type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required maxLength={200}/></label>
    <button type="submit" disabled={busy} className={buttonStyle}>Sign in to fixture</button>
   </form>:<>
-   <p className="text-sm text-muted-foreground">Fixture order status: <strong className="text-foreground">{status.state.replaceAll('_',' ')}</strong></p>
+   <p className="text-sm text-[#c6d1d3]">Fixture order status: <strong className="text-[#f7f1e7]">{status.state.replaceAll('_',' ')}</strong></p>
    {!finished.has(status.state)&&status.state!=='refunded'&&status.state!=='awaiting_payment'&&<form onSubmit={redeem} className="space-y-4">
-    <fieldset className="space-y-2"><legend className="font-semibold text-foreground">Choose your invited album option</legend>
+    <fieldset className="space-y-2"><legend className="font-semibold text-[#f7f1e7]">Choose your invited album option</legend>
     <label className="flex gap-2"><input type="radio" value="standard" name="offer" checked={offer==='standard'} disabled={pending} onChange={()=>setOffer('standard')}/>Standard Made to Rise · $9.99 (test only)</label>
     <label className="flex gap-2"><input type="radio" value="founders" name="offer" checked={offer==='founders'} disabled={pending} onChange={()=>setOffer('founders')}/>Founders Album · $29.99 (test only; optional wall eligibility)</label>
     </fieldset>
-    <label className="block text-sm font-semibold text-foreground">Invitation code<input className={inputStyle} type="text" value={code} onChange={e=>setCode(e.target.value)} autoComplete="off" spellCheck={false} required maxLength={64}/></label>
+    <label className="block text-sm font-semibold text-[#f7f1e7]">Invitation code<input className={inputStyle} type="text" value={code} onChange={e=>setCode(e.target.value)} autoComplete="off" spellCheck={false} required maxLength={64}/></label>
     <button className={buttonStyle} type="submit" disabled={busy}>{pending?'Continue fixture checkout':'Redeem invitation'}</button>
    </form>}
    {pending&&<button type="button" onClick={()=>void refresh()} className="min-h-11 underline underline-offset-4">Refresh order status</button>}
@@ -63,8 +63,8 @@ export function VipFixtureForm(){
     <input type="hidden" name="orderId" value={status.orderId}/>
     <button className={buttonStyle} type="submit">Download synthetic fixture ZIP</button>
    </form>}
-   {status.state==='refunded'&&<p className="text-muted-foreground">Fixture refund recorded; download access revoked.</p>}
+   {status.state==='refunded'&&<p className="text-[#c6d1d3]">Fixture refund recorded; download access revoked.</p>}
   </>}
-  <p role="status" className="text-sm text-muted-foreground" aria-live="polite">{message}</p>
+  <p role="status" className="text-sm text-[#c6d1d3]" aria-live="polite">{message}</p>
  </div>
 }

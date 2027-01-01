@@ -5,15 +5,15 @@ type Card={display_name:string;photo_style:string;link_kind:string|null;link_url
 type Profile=Card&{state:string;photo_rights:boolean;updated_at:string}
 type Pending=Card&{id:string;photo_rights:boolean;consent_at:string;updated_at:string}
 const styles:Record<string,string>={sunrise:'linear-gradient(155deg,#3d2119,#d1a563,#43320e)',mountains:'linear-gradient(155deg,#25332b,#78906c,#352a1b)',rose:'linear-gradient(155deg,#472f32,#c59b94,#382321)',none:'linear-gradient(155deg,#312b21,#62563b)'}
-const field='block w-full rounded-lg border border-[#c9a96a]/40 bg-[#201a13] px-3 py-3 text-[#fbf5e8]'
-const button='min-h-11 rounded-full border border-[#c9a96a] px-5 font-semibold text-[#e5c786] disabled:opacity-50'
+const field='block w-full rounded-lg border border-[#d5a15c]/40 bg-[#142737] px-3 py-3 text-[#f7f1e7]'
+const button='min-h-11 rounded-full border border-[#d5a15c] px-5 font-semibold text-[#d5a15c] disabled:opacity-50'
 async function post(path:string,body:unknown){
  const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',credentials:'same-origin',body:JSON.stringify(body)})
  if(!r.ok)throw new Error('Fixture action unavailable. Refresh before retrying.')
  return r.json()
 }
 function FixturePhoto({style}:{style:string}){
- return <div aria-hidden="true" className="mx-auto flex h-24 w-24 items-center justify-center rounded-full border border-[#d8b56f]/60 text-3xl font-serif" style={{background:styles[style]??styles.none}}>
+ return <div aria-hidden="true" className="mx-auto flex h-24 w-24 items-center justify-center rounded-full border border-[#d5a15c]/60 text-3xl font-serif" style={{background:styles[style]??styles.none}}>
    {style==='sunrise'?'☀':style==='mountains'?'◇':style==='rose'?'✿':'GE'}
  </div>
 }
@@ -54,16 +54,16 @@ export function FounderFixturePanel(){
   finally{setBusy(false)}
  }
  return <section className="mt-10 text-left">
-  <p className="mb-4 rounded-xl border border-[#c9a96a]/40 p-4 text-sm text-[#e5c786]">Protected synthetic fixture only. No real founders, names, photos, links or donations are collected.</p>
-  {!signedIn?<p className="rounded-xl bg-[#1c1812] p-6">To test membership, use your assigned synthetic account on <Link href="/vip" className="underline text-[#e5c786]">VIP fixture sign-in</Link>.</p>:<>
+  <p className="mb-4 rounded-xl border border-[#d5a15c]/40 p-4 text-sm text-[#d5a15c]">Protected synthetic fixture only. No real founders, names, photos, links or donations are collected.</p>
+  {!signedIn?<p className="rounded-xl bg-[#142737] p-6">To test membership, use your assigned synthetic account on <Link href="/vip" className="underline text-[#d5a15c]">VIP fixture sign-in</Link>.</p>:<>
     <h2 className="mt-8 font-serif text-3xl">Celebrating our founders</h2>
-    {wall.length?<div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{wall.map((c,i)=><article key={i} className="rounded-2xl border border-[#c9a96a]/40 bg-[#1c1812] p-7 text-center">
-      <FixturePhoto style={c.photo_style}/><h3 className="mt-5 font-serif text-2xl">{c.display_name}</h3><p className="mt-2 text-xs uppercase tracking-widest text-[#e5c786]">Synthetic Founder</p>
+    {wall.length?<div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{wall.map((c,i)=><article key={i} className="rounded-2xl border border-[#d5a15c]/40 bg-[#142737] p-7 text-center">
+      <FixturePhoto style={c.photo_style}/><h3 className="mt-5 font-serif text-2xl">{c.display_name}</h3><p className="mt-2 text-xs uppercase tracking-widest text-[#d5a15c]">Synthetic Founder</p>
       {c.link_url&&<a href={c.link_url} target="_blank" rel="noopener noreferrer nofollow ugc" className="mt-3 inline-flex min-h-11 items-center underline">{c.link_kind==='charity'?'Fixture Favorite Charity':'Fixture Social Profile'}</a>}
-    </article>)}</div>:<p className="mt-4 rounded-xl bg-[#1c1812] p-6 text-[#ddd4c2]">No approved fixture founders yet.</p>}
-    {eligible?<div className="mt-8 rounded-2xl border border-[#c9a96a]/40 bg-[#1c1812] p-6 sm:p-9">
+    </article>)}</div>:<p className="mt-4 rounded-xl bg-[#142737] p-6 text-[#c6d1d3]">No approved fixture founders yet.</p>}
+    {eligible?<div className="mt-8 rounded-2xl border border-[#d5a15c]/40 bg-[#142737] p-6 sm:p-9">
      <h2 className="font-serif text-3xl">Your recognition, your choice</h2>
-     <p className="mt-3 text-sm text-[#ddd4c2]">Listing status: <strong>{profile?.state??'not submitted'}</strong>. Recognition is optional, and each edit returns to private moderation.</p>
+     <p className="mt-3 text-sm text-[#c6d1d3]">Listing status: <strong>{profile?.state??'not submitted'}</strong>. Recognition is optional, and each edit returns to private moderation.</p>
      <form onSubmit={save} className="mt-5 space-y-4">
       <label className="block text-sm">Display name (fixture only)<select className={field} value={name} onChange={e=>setName(e.target.value)}>{Array.from({length:20},(_,i)=>'Fixture Founder '+String(i+1).padStart(2,'0')).map(v=><option key={v}>{v}</option>)}</select></label>
       <label className="block text-sm">Symbolic picture choice (no uploads)<select className={field} value={photo} onChange={e=>{setPhoto(e.target.value);setPhotoRights(false)}}>{['none','sunrise','mountains','rose'].map(v=><option key={v} value={v}>{v}</option>)}</select></label>
@@ -73,13 +73,13 @@ export function FounderFixturePanel(){
       <button type="submit" className={button} disabled={busy}>Submit fixture for private review</button>
      </form>
      {profile&&profile.state!=='withdrawn'&&<button className={button+' mt-4'} type="button" onClick={()=>void withdraw()} disabled={busy}>Remove my listing</button>}
-    </div>:<div className="mt-8"><p className="text-sm text-[#ddd4c2]">A verified Founders Album purchase or separately granted synthetic fixture membership is required for listing. Ordinary album purchase, donations and complimentary redemptions do not create it.</p>{profile&&profile.state!=='withdrawn'&&<button className={button+' mt-4'} type="button" onClick={()=>void withdraw()} disabled={busy}>Remove my prior listing</button>}</div>}
-    {pending!==null&&<div className="mt-10 rounded-xl border border-[#c9a96a]/40 bg-[#1c1812] p-6">
-     <h2 className="font-serif text-3xl">Private fixture moderation</h2><p className="mt-2 text-sm text-[#ddd4c2]">Only authorized synthetic moderators see this queue. Approve only consented, rights-cleared, safe fixture details.</p>
-     {pending.map(c=><article key={c.id} className="mt-4 rounded-lg border border-[#c9a96a]/30 p-4"><h3 className="font-semibold">{c.display_name}</h3><p className="mt-2 text-sm">{c.photo_style} · Picture rights {c.photo_rights?'confirmed':'not applicable'} · {c.link_kind??'no link'} · Consent recorded</p>{c.link_url&&<p className="mt-2 break-all text-xs">{c.link_url}</p>}<div className="mt-3 flex flex-wrap gap-3"><button className={button} onClick={()=>void moderate(c,true)} disabled={busy}>Approve fixture</button><button className={button} onClick={()=>void moderate(c,false)} disabled={busy}>Decline and remove</button></div></article>)}
+    </div>:<div className="mt-8"><p className="text-sm text-[#c6d1d3]">A verified Founders Album purchase or separately granted synthetic fixture membership is required for listing. Ordinary album purchase, donations and complimentary redemptions do not create it.</p>{profile&&profile.state!=='withdrawn'&&<button className={button+' mt-4'} type="button" onClick={()=>void withdraw()} disabled={busy}>Remove my prior listing</button>}</div>}
+    {pending!==null&&<div className="mt-10 rounded-xl border border-[#d5a15c]/40 bg-[#142737] p-6">
+     <h2 className="font-serif text-3xl">Private fixture moderation</h2><p className="mt-2 text-sm text-[#c6d1d3]">Only authorized synthetic moderators see this queue. Approve only consented, rights-cleared, safe fixture details.</p>
+     {pending.map(c=><article key={c.id} className="mt-4 rounded-lg border border-[#d5a15c]/30 p-4"><h3 className="font-semibold">{c.display_name}</h3><p className="mt-2 text-sm">{c.photo_style} · Picture rights {c.photo_rights?'confirmed':'not applicable'} · {c.link_kind??'no link'} · Consent recorded</p>{c.link_url&&<p className="mt-2 break-all text-xs">{c.link_url}</p>}<div className="mt-3 flex flex-wrap gap-3"><button className={button} onClick={()=>void moderate(c,true)} disabled={busy}>Approve fixture</button><button className={button} onClick={()=>void moderate(c,false)} disabled={busy}>Decline and remove</button></div></article>)}
      {!pending.length&&<p className="mt-3 text-sm">No pending fixture listings.</p>}
     </div>}
   </>}
-  <p role="status" aria-live="polite" className="mt-4 text-sm text-[#e5c786]">{message}</p>
+  <p role="status" aria-live="polite" className="mt-4 text-sm text-[#d5a15c]">{message}</p>
  </section>
 }

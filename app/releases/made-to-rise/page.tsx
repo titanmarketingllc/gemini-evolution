@@ -1,60 +1,53 @@
 import type { Metadata } from 'next'
-import { FounderPhoto } from '@/components/founder-photo'
-import { ReleaseSpotlight } from '@/components/home/release-spotlight'
-import { madeToRise as album } from '@/lib/made-to-rise'
+import Image from 'next/image'
+import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
+import { madeToRise as album, release } from '@/lib/made-to-rise'
+import { artistProfiles, albumTracks } from '@/lib/artist-content'
+import { FirstListen, TrackList, PlatformGrid, ReleaseAction, VipInvitation, CreativeDisclosure, SocialLinks } from '@/components/artist/artist-experience'
 
 const title = 'Made to Rise | Gemini Evolution'
-const description = 'Made to Rise, the debut album from Gemini Evolution, arrives January 8, 2027 on Table Rock Studios. Pre-save the album featuring “I’m Still Standing.”'
+const description = release.albumDescription
 const url = `https://www.thegeminievolution.com${album.path}`
 const image = `https://www.thegeminievolution.com${album.cover}`
 const shareImage = 'https://www.thegeminievolution.com/images/releases/made-to-rise-share.jpg'
 export const metadata: Metadata = {
-  title, description,
-  alternates: { canonical: url },
+  title, description, alternates: { canonical: url },
   openGraph: { title, description, url, type: 'website', images: [{ url: shareImage, width: 1200, height: 630, alt: 'Made to Rise album cover and January 8, 2027 release date' }] },
   twitter: { card: 'summary_large_image', title, description, images: [shareImage] },
 }
 
 export default function MadeToRisePage() {
   const schema = {
-    '@context': 'https://schema.org',
-    '@type': 'MusicAlbum',
-    name: album.title,
-    url,
-    image,
-    datePublished: album.date,
-    numTracks: 15,
-    albumReleaseType: 'https://schema.org/AlbumRelease',
-    genre: 'Faith-centered music',
-    byArtist: { '@type': 'MusicGroup', '@id': 'https://www.thegeminievolution.com/#artist', name: album.artist, url: 'https://www.thegeminievolution.com/', sameAs: [album.instagram] },
-    track: { '@type': 'MusicRecording', name: album.leadTrack, position: 1, url: `${url}#lead-track` },
+    '@context': 'https://schema.org', '@type': 'MusicAlbum', name: album.title, description: release.albumDescription,
+    ...(release.verifiedStores.length ? { sameAs: release.verifiedStores.map(store => store.href) } : {}),
+    url, image, datePublished: album.date, numTracks: albumTracks.length, albumReleaseType: 'https://schema.org/AlbumRelease',
+    genre: 'Christian/Gospel', byArtist: { '@type': 'Person', '@id': 'https://www.thegeminievolution.com/#artist', name: 'Drew Callison', alternateName: album.artist, url: 'https://www.thegeminievolution.com/about', sameAs: Object.values(artistProfiles) },
+    track: albumTracks.map((name, index) => ({ '@type': 'MusicRecording', name, position: index + 1 })),
     publisher: { '@type': 'Organization', name: album.label, url: album.labelUrl },
   }
-  return (
-    <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
-      <ReleaseSpotlight full />
-      <section aria-labelledby="album-story" className="mx-auto max-w-3xl space-y-5 px-5 py-12 sm:px-8">
-        <div className="flex items-center gap-5">
-          <FounderPhoto size={96} className="h-20 w-20 shrink-0 sm:h-24 sm:w-24" />
-          <h2 id="album-story" className="font-serif text-3xl font-bold">The story behind the album</h2>
+  return <div className="ge-experience">
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
+    <section className="ge-hero ge-release-hero">
+      <div className="ge-shell ge-hero-grid">
+        <figure className="ge-cover-wrap"><picture><source type="image/webp" srcSet="/images/releases/made-to-rise-416.webp 416w, /images/releases/made-to-rise-832.webp 832w" sizes="(max-width: 640px) calc(100vw - 56px), 480px" /><Image src={album.cover} width={960} height={960} unoptimized fetchPriority="high" alt="The official Made to Rise album cover by Gemini Evolution" className="ge-cover" /></picture><figcaption>Gemini Evolution <span>Table Rock Studios</span></figcaption></figure>
+        <div className="ge-hero-copy"><p className="ge-kicker">The debut album · Christian & Gospel</p><h1>{album.title}<span className="ge-release-heading-accent">.</span></h1>
+          <p className="ge-hero-description">Fifteen songs of faith, hope and encouragement. For anyone who has been knocked down, or who is learning to trust God again when life is heavy.</p>
+          <p className="ge-release-flag"><strong>{release.datePrefix} <time dateTime={album.date}>{album.dateLabel}</time></strong><span>Opening track: {album.leadTrack}</span></p>
+          <div className="ge-hero-actions"><ReleaseAction /><Link href="#album-story" className="ge-button ge-button-outline">Read the story <ArrowRight size={18} aria-hidden="true" /></Link></div>
         </div>
-        <p>Gemini Evolution is Drew Callison’s faith-centered music project from Branson, Missouri. Made to Rise draws on his life and faith. It’s for anyone who feels they can’t keep going: God hasn’t left you, He loves you, and He can help you stand again.</p>
-        <h3 id="lead-track" className="font-serif text-2xl font-semibold">Start with “I’m Still Standing”</h3>
-        <p>The original recording opens this 15-track debut album.</p>
-        <p>Drew wrote and produced the songs using digital studio tools, including AI-generated vocals and instrumentation.</p>
-        <div className="rounded-2xl border border-white/15 p-5">
-          <h3 className="font-serif text-2xl font-semibold">Where to find the album</h3>
-          <p className="mt-3">Pre-save on Spotify now. The album has been submitted through DistroKid to 25 destinations, including Apple Music, YouTube Music and Amazon Music. Store links will be added when verified.</p>
-          <ul aria-label="Selected release destinations" className="mt-4 flex flex-wrap gap-2">
-            <li><a href={album.smartLink} className="inline-flex min-h-11 items-center rounded-full bg-amber-200 px-4 font-semibold text-[#1b1014] hover:bg-amber-100">Spotify pre-save</a></li>
-            {['Apple Music', 'YouTube Music', 'Amazon Music'].map((platform) => (
-              <li key={platform} className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-4">{platform} <span className="ml-2 text-sm text-muted-foreground">Scheduled</span></li>
-            ))}
-          </ul>
-        </div>
-        <p><a className="underline underline-offset-4" href={album.instagram}>Follow Gemini Evolution on Instagram</a> · <a className="underline underline-offset-4" href={album.labelUrl}>Visit Table Rock Studios</a></p>
-      </section>
-    </>
-  )
+      </div>
+    </section>
+    <PlatformGrid />
+    <section className="ge-shell ge-release-story" id="album-story" aria-labelledby="album-story-title">
+      <div><p className="ge-kicker">Why this album exists</p><h2 id="album-story-title">Life can knock us down. Grace helps us stand.</h2><p className="ge-lede">Made to Rise grew from Drew Callison’s own experience of hardship, mistakes, setbacks, faith and the decision to keep getting back up.</p>
+        <p>There were moments in his life when the weight of everything made him want to stop trying. Faith reminded him that God had not left him, and that God still had a purpose for him. The music is his way of sharing those lessons, and of reminding others in difficult seasons that they are loved.</p>
+        <p>“I’m Still Standing” opens the album with the heart of that message: you may fall, you may struggle and you may need to start again. But there is grace for the struggle and strength for another day.</p>
+        <p>The songs that follow turn toward trusting Jesus, surrendering fear, finding freedom, and celebrating the hope of rising again. The project is about giving glory to God, not pretending the journey is finished.</p>
+        <Link href="/about" className="ge-text-link">Meet Drew, the writer and producer <ArrowRight size={18} aria-hidden="true" /></Link>
+      </div><FirstListen />
+    </section>
+    <section className="ge-shell ge-track-section"><TrackList /><div className="ge-album-side"><VipInvitation /><CreativeDisclosure /></div></section>
+    <section className="ge-shell ge-connect"><h2>Keep up with the album’s journey.</h2><p>Follow Gemini Evolution and discover the stories behind the songs.</p><SocialLinks /></section>
+  </div>
 }

@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { madeToRise as album } from '@/lib/made-to-rise'
+import { madeToRise as album, release } from '@/lib/made-to-rise'
 
 export function ReleaseSpotlight({ full = false }: { full?: boolean }) {
   const Heading = full ? 'h1' : 'h2'
@@ -19,9 +19,9 @@ export function ReleaseSpotlight({ full = false }: { full?: boolean }) {
           <p className="text-sm font-semibold uppercase tracking-widest text-amber-200">Gemini Evolution · Debut album</p>
           <Heading id="made-to-rise-heading" className="mt-3 font-serif text-5xl font-bold leading-none md:text-7xl">{album.title}</Heading>
           <p className="mt-5 text-lg text-stone-200">Songs about faith when life gets heavy, and finding the strength to get back up. Featuring “{album.leadTrack}.”</p>
-          <p className="mt-4 font-medium text-stone-100">Out <time dateTime={album.date}>{album.dateLabel}</time></p>
+          <p className="mt-4 font-medium text-stone-100">{release.datePrefix}{' '}<time dateTime={album.date}>{album.dateLabel}</time></p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <a href={album.smartLink} className="inline-flex min-h-11 items-center rounded-full bg-amber-200 px-5 font-semibold text-[#1b1014] hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">Pre-save on Spotify</a>
+            <a href={release.href} className="inline-flex min-h-11 items-center rounded-full bg-amber-200 px-5 font-semibold text-[#1b1014] hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">{release.cta}</a>
             {!full && <Link href={album.path} className="inline-flex min-h-11 items-center rounded-full border border-stone-300 px-5 font-semibold hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">About the album</Link>}
           </div>
         </div>
