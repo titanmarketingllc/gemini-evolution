@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   description: release.aboutDescription,
   alternates: { canonical: url },
   openGraph: { title: 'Meet Drew Callison | Gemini Evolution', description: release.aboutDescription, url, type: 'profile', images: [{ url: '/images/drew-callison.jpg', width: 1500, height: 1500, alt: 'Drew Callison' }] },
+  twitter: { card: 'summary', title: 'Meet Drew Callison | Gemini Evolution', description: release.aboutDescription, images: ['/images/drew-callison.jpg'] },
 }
 const personSchema = {
   '@context': 'https://schema.org', '@type': 'Person', '@id': 'https://www.thegeminievolution.com/#artist',
