@@ -181,3 +181,12 @@
 .ge-founder-family .ge-founder-photo figcaption{color:var(--ge-text-muted)}
 .ge-founder-family .ge-founder-photo figcaption span{color:var(--ge-gold)}
 @media(max-width:639px){.ge-founder-family{grid-template-columns:1fr;gap:18px;padding:16px;margin-top:26px}.ge-founder-family .ge-founder-photo{justify-self:stretch}}
+
+/* Small nondynamic personal album: preserve the full original framing and faces. */
+.ge-family-album{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin-top:4px;padding-top:25px;border-top:1px solid #d5a15c32}
+.ge-family-album-tile{margin:0;min-width:0;grid-column:span 2}
+.ge-family-album-feature{grid-column:span 3}
+.ge-family-album-tile picture{display:block;overflow:hidden;border:1px solid #d5a15c33;border-radius:4px;background:#0d1722}
+.ge-family-album-tile img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain}
+.ge-family-album-tile figcaption{color:var(--ge-text-muted);font-size:12px;line-height:1.4;margin-top:8px}
+@media(max-width:639px){.ge-family-album{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:0;padding-top:16px}.ge-family-album-tile,.ge-family-album-feature{grid-column:span 1}.ge-family-album-tile:first-child{grid-column:1/-1}.ge-family-album-tile figcaption{font-size:10px;margin-top:5px}}
