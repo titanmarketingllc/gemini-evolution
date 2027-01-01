@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { madeToRise as album, release } from '@/lib/made-to-rise'
 import { artistMission, artistProfiles, productionDisclosure } from '@/lib/artist-content'
-import { ReleaseAction, StoryValues, SocialLinks } from '@/components/artist/artist-experience'
+import { ReleaseAction, StoryValues, SocialLinks, ArtistPortrait } from '@/components/artist/artist-experience'
 
 const url = 'https://www.thegeminievolution.com/about'
 export const metadata: Metadata = {
@@ -24,7 +24,7 @@ export default function AboutPage() {
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema).replace(/</g, '\\u003c') }} />
     <section className="ge-hero ge-about-hero">
       <div className="ge-shell ge-about-grid">
-        <div className="ge-about-portrait"><Image src="/images/drew-callison.jpg" alt="Drew Callison, founder and creative director of Gemini Evolution" width={1500} height={1500} sizes="(max-width: 700px) calc(100vw - 48px), 420px" priority className="ge-real-portrait" /><p>Drew Callison <span>Writer · Producer · Branson, Missouri</span></p></div>
+        <div className="ge-about-portrait"><ArtistPortrait priority className="ge-real-portrait" /><p>Drew Callison <span>Writer · Producer · Branson, Missouri</span></p></div>
         <div><p className="ge-kicker">Meet the person behind Gemini Evolution</p><h1>Meet Drew.<br/><em>Faith is the story.</em></h1>
           <p className="ge-hero-description">Gemini Evolution is the faith-centered music project of Branson, Missouri writer and producer Drew Callison, released through Table Rock Studios. But more than a project, it is a way for Drew to share what God’s grace has meant in his own life.</p>
           <p>These songs are born from his triumphs, mistakes, struggles and the faith that helped him continue to stand up.</p>
@@ -33,7 +33,7 @@ export default function AboutPage() {
       </div>
     </section>
     <figure className="ge-shell ge-art-banner"><Image src="/images/artist/ozarks-double-exposure.webp" width={1500} height={644} unoptimized alt="Illustrative double exposure of Drew wearing headphones and a sunrise in an Ozarks-inspired landscape" /><figcaption>Gemini Evolution · Illustrative artwork, not documentary photography</figcaption></figure>
-    <article className="ge-shell ge-long-story">
+    <div className="ge-long-story-wrap"><article className="ge-shell ge-long-story">
       <header><p className="ge-kicker">The personal story</p><h2>When life knocks you down.</h2><p className="ge-lede">Not every difficult moment came from circumstances beyond Drew’s control. Sometimes mistakes, sins and decisions of his own were part of the struggle. There were dark seasons when he wanted to curl up and not get back up.</p></header>
       <div className="ge-story-body">
         <blockquote>“In some of the darkest moments, when I was knocked down and wanted to crawl up in a ball and not get back up, it was knowing that God had a purpose for me and my faith that allowed me to keep standing up.”<cite>Drew Callison</cite></blockquote>
@@ -51,7 +51,7 @@ export default function AboutPage() {
         <p>His debut Christian/Gospel album brings together fifteen songs about getting back up, trusting God when answers are not clear, and believing that His grace is greater than the weight of the past. The opening song, “I’m Still Standing,” carries Drew’s central message: some days, faith is simply getting back up.</p>
         <Link href={album.path} className="ge-text-link">The full story and track list <ArrowRight size={18} aria-hidden="true" /></Link>
       </div>
-    </article>
+    </article></div>
     <section className="ge-shell ge-about-values"><p className="ge-kicker">Our purpose</p><h2>Hope. Love. Encouragement.</h2><StoryValues /></section>
     <section className="ge-shell ge-connect ge-about-connect"><h2>Connect with Gemini Evolution.</h2><p>Follow the journey through these official artist profiles.</p><SocialLinks /><p><a href={album.labelUrl}>Visit Table Rock Studios</a>, the independent creative home behind the project.</p></section>
   </div>

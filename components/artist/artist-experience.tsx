@@ -16,6 +16,14 @@ export function PlatformMark({ mark, size = 26 }: { mark: string; size?: number 
   return <Image src={`/images/platforms/${mark}.svg`} width={size} height={size} alt="" aria-hidden="true" unoptimized />
 }
 
+// Resize-only WebP derivatives preserve the approved authentic portrait, with original JPEG fallback.
+export function ArtistPortrait({ className = '', priority = false }: { className?: string; priority?: boolean }) {
+  return <picture className={className}>
+    <source type="image/webp" srcSet="/images/artist/drew-callison-420.webp 420w, /images/artist/drew-callison-840.webp 840w" sizes="(max-width: 639px) calc(100vw - 44px), (max-width: 960px) 420px, 520px" />
+    <Image src="/images/drew-callison.jpg" width={1500} height={1500} fetchPriority={priority ? 'high' : undefined} loading={priority ? 'eager' : 'lazy'} unoptimized alt="Drew Callison, writer and producer behind Gemini Evolution" />
+  </picture>
+}
+
 export function ReleaseAction({ className = '' }: { className?: string }) {
   return <a className={`ge-button ${release.phase === 'find' ? 'ge-button-outline' : 'ge-button-spotify'} ${className}`} href={release.href}>
     {release.phase !== 'find' && <span className="ge-spotify-icon"><PlatformMark mark="spotify" size={23} /></span>}{release.cta}<ArrowRight size={18} aria-hidden="true" />

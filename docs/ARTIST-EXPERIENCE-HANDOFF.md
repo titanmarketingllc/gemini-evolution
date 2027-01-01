@@ -9,3 +9,5 @@ Platform-brand glyphs from Simple Icons (https://simpleicons.org, CC0 vector art
 The preview MP3 is the authorized 17.04 s isolated excerpt of the approved original recording of I’m Still Standing, verified commercial distribution; SHA256 8aa8f8a1230becb4adc6e9cf62b9e013b86cdb0fbbc545de215c255b95186d21. No full assets or autoplay. Native accessible player, preload none.
 
 VIP is informational only: no price, code, transaction, email collection, checkout link, live data access or payment. Root commerce audit owns secure invitation-only implementation. No church affiliation/donation claim or confirmed collaborating musicians. AI process accurately disclosed, no individual tool branding.
+
+Final Figma polish: two-line headline, real portrait resize-only derivatives (420 px / 840 px WebP) with original JPEG fallback, an editorial illustrated interlude on home and warm-ivory standalone body, expanded album teaser. 

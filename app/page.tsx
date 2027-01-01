@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { madeToRise as album, release } from '@/lib/made-to-rise'
 import { artistProfiles, artistMission } from '@/lib/artist-content'
-import { ReleaseAction, PlatformGrid, FirstListen, StoryValues, SocialLinks, VipInvitation } from '@/components/artist/artist-experience'
+import { ReleaseAction, PlatformGrid, FirstListen, StoryValues, SocialLinks, VipInvitation, ArtistPortrait } from '@/components/artist/artist-experience'
 
 const home = 'https://www.thegeminievolution.com/'
 export const metadata: Metadata = {
@@ -44,7 +44,7 @@ export default function HomePage() {
           <div className="ge-hero-actions"><ReleaseAction /><Link href="/about" className="ge-button ge-button-outline">Meet Drew <ArrowRight size={18} aria-hidden="true" /></Link></div>
         </div>
         <figure className="ge-cover-wrap">
-          <picture><source type="image/webp" srcSet="/images/releases/made-to-rise-416.webp 416w, /images/releases/made-to-rise-832.webp 832w" sizes="(max-width: 640px) calc(100vw - 56px), 420px" />
+          <picture><source type="image/webp" srcSet="/images/releases/made-to-rise-416.webp 416w, /images/releases/made-to-rise-832.webp 832w" sizes="(max-width: 640px) calc(100vw - 56px), 480px" />
             <Image width={960} height={960} src={album.cover} unoptimized fetchPriority="high" alt="Made to Rise: official Gemini Evolution debut album cover" className="ge-cover" />
           </picture>
           <figcaption>Made to Rise <span>15 tracks · Christian & Gospel</span></figcaption>
@@ -54,7 +54,7 @@ export default function HomePage() {
     <PlatformGrid />
     <div className="ge-testimony-wrap"><section className="ge-shell ge-testimony">
       <div className="ge-testimony-image">
-        <Image src="/images/drew-callison.jpg" width={1500} height={1500} sizes="(max-width: 700px) calc(100vw - 48px), 520px" alt="Drew Callison, creator of Gemini Evolution" />
+        <ArtistPortrait />
         <span>Drew Callison · The person behind the music</span>
       </div>
       <div className="ge-testimony-copy">
@@ -65,9 +65,13 @@ export default function HomePage() {
         <Link href="/about" className="ge-text-link">The person behind the music <ArrowRight size={18} aria-hidden="true" /></Link>
       </div>
     </section></div>
+    <section className="ge-shell ge-visual-interlude" aria-labelledby="spirit-title">
+      <figure><Image src="/images/artist/ozarks-double-exposure.webp" width={1500} height={644} unoptimized alt="Illustrative double exposure of Drew with headphones, dawn light and an Ozarks-inspired landscape" /><figcaption>Gemini Evolution · Illustrative artwork</figcaption></figure>
+      <div><p className="ge-kicker">The spirit of Made to Rise</p><h2 id="spirit-title">No matter where you come from.</h2><p>No matter how hard life knocks you down, God is always there to lift you back up.</p></div>
+    </section>
     <section className="ge-shell ge-home-listen" aria-label="Album preview">
       <FirstListen compact />
-      <div className="ge-album-teaser"><p className="ge-kicker">Made to Rise</p><h2>The songs tell a story.</h2><p>Fifteen songs drawn from hardship, faith and gratitude. An invitation to keep trusting, keep believing, and keep getting back up.</p><Link href={album.path} className="ge-button ge-button-outline">Explore the album <ArrowRight size={18} aria-hidden="true" /></Link></div>
+      <div className="ge-album-teaser"><p className="ge-kicker">Made to Rise</p><h2>The songs tell a story.</h2><p>A 15-song testimony of mistakes, struggle and grace. In the darkest seasons, faith helped Drew keep standing when giving up felt easier. Start with the lead track, “I’m Still Standing.”</p><Link href={album.path} className="ge-button ge-button-outline">Explore the album <ArrowRight size={18} aria-hidden="true" /></Link></div>
     </section>
     <section className="ge-mission">
       <div className="ge-shell"><p className="ge-kicker">An invitation to all</p><h2>“The power of Jesus is the power of love for all.”</h2><p className="ge-quote-credit">Drew Callison · Gemini Evolution</p><StoryValues /></div>
