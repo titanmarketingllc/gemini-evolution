@@ -1,3 +1,4 @@
+import { validAsset } from '@/lib/vip/core'
 import { NextRequest,NextResponse } from 'next/server'
 import { config,fixtureUser,json,originOK,signedFixtureDownload,unavailable,UUID } from '@/lib/vip/server'
 export const runtime='nodejs'
@@ -13,9 +14,10 @@ export async function POST(req:NextRequest) {
     return json({error:'Invalid request.'},400)
   const raw=await req.text()
   if(Buffer.byteLength(raw)>512)return json({error:'Invalid request.'},400)
-  const orderId=new URLSearchParams(raw).get('orderId')
-  if(!orderId || !UUID.test(orderId))return json({error:'Invalid request.'},400)
-  const url=await signedFixtureDownload(cfg,orderId,user.id)
+  const params=new URLSearchParams(raw)
+  const orderId=params.get('orderId'), assetKind=params.get('asset')
+  if(!orderId || !UUID.test(orderId) || !validAsset(assetKind))return json({error:'Invalid request.'},400)
+  const url=await signedFixtureDownload(cfg,orderId,user.id,assetKind)
   if(!url)return json({error:'Download not available.'},403)
   // This is a time-limited signed URL for a private fixture, not a raw/public file URL.
   return NextResponse.redirect(url,{status:303,headers:{'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow'}})

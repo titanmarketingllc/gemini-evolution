@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {getVipConfig,hashCode,normalizeCode,sameOrigin,isFixtureIdentity,verifySession,sessionOutcome,terminalState,mayDownload,SKU,MANIFEST} from '../lib/vip/core.ts'
+import {getVipConfig,hashCode,normalizeCode,sameOrigin,isFixtureIdentity,verifySession,sessionOutcome,terminalState,mayDownload,SKU,MANIFEST,BONUS_MANIFEST,validAsset} from '../lib/vip/core.ts'
 
 const base = { VIP_STAGE_ENABLED:'true',VIP_MODE:'synthetic_test',VERCEL_ENV:'preview',NODE_ENV:'production',
  VIP_SUPABASE_URL:'https://abcdefghijklmnopqrst.supabase.co',NEXT_PUBLIC_SUPABASE_URL:'https://abcdefghijklmnopqrst.supabase.co',
@@ -11,7 +11,7 @@ const base = { VIP_STAGE_ENABLED:'true',VIP_MODE:'synthetic_test',VERCEL_ENV:'pr
  VIP_FIXTURE_PRICE_ID:'price_fixture_placeholder',VIP_FIXTURE_PRICE_CENTS:'999',VIP_FIXTURE_FOUNDER_PRICE_ID:'price_founder_fixture_placeholder',VIP_FIXTURE_FOUNDER_PRICE_CENTS:'2999',VIP_FIXTURE_SITE_ORIGIN:'https://fixture.example.invalid',
  VIP_TEST_IDENTITIES:'fixture@example.invalid'}
 const o={id:'aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa',kind:'paid',offer:'standard',amount_cents:999,currency:'usd',sku:SKU,manifest_id:MANIFEST,stripe_session_id:'cs_test_fixture',price_id:'price_fixture_placeholder'}
-const s={id:'cs_test_fixture',orderId:o.id,offer:'standard',sku:SKU,manifest:MANIFEST,paymentStatus:'paid',status:'complete',currency:'usd',amount:999,
+const s={id:'cs_test_fixture',orderId:o.id,offer:'standard',sku:SKU,manifest:MANIFEST,bonusManifest:'none',paymentStatus:'paid',status:'complete',currency:'usd',amount:999,
  priceId:'price_fixture_placeholder',quantity:1,lineCount:1,totalDiscount:0,mode:'payment',livemode:false,paymentIntentId:'pi_fixture'}
 
 test('disabled absent flags and production cannot activate',()=>{
@@ -60,10 +60,10 @@ test('canonical HMAC rejects malformed codes and weak keys; raw code never store
 })
 test('retrieved session must match immutable order, SKU, manifest, one price, quantity, currency and exact cents',()=>{
  assert.equal(verifySession(s,o),true)
- assert.equal(verifySession({...s,offer:'founders',amount:2999,priceId:'price_founder_fixture_placeholder'},{...o,offer:'founders',amount_cents:2999,price_id:'price_founder_fixture_placeholder'}),true)
+ assert.equal(verifySession({...s,offer:'founders',bonusManifest:BONUS_MANIFEST,amount:2999,priceId:'price_founder_fixture_placeholder'},{...o,offer:'founders',amount_cents:2999,price_id:'price_founder_fixture_placeholder'}),true)
  assert.equal(verifySession({...s,offer:'founders'},o),false)
  assert.equal(verifySession(s,{...o,stripe_session_id:null}),true)
- for(const overrides of [{livemode:true},{id:'cs_live_fixture'},{orderId:'unrelated'},{sku:'other'},{manifest:'bad'},{amount:1},
+ for(const overrides of [{livemode:true},{id:'cs_live_fixture'},{orderId:'unrelated'},{sku:'other'},{manifest:'bad'},{bonusManifest:BONUS_MANIFEST},{amount:1},
  {currency:'eur'},{priceId:'price_other'},{quantity:2},{lineCount:2},{totalDiscount:50},{mode:'subscription'}])
   assert.equal(verifySession({...s,...overrides},o),false)
  assert.equal(verifySession(s,{...o,kind:'comp',amount_cents:0,price_id:null}),false)
@@ -118,7 +118,7 @@ test('static implementation contract: database and raw-signature boundaries pres
  assert.match(webhook,/Fulfillment retry required/)
  const server=readFileSync(new URL('../lib/vip/server.ts',import.meta.url),'utf8')
  assert.match(server,/bucket\.data\.public!==false/)
- assert.match(server,/createSignedUrl\(OBJECT_KEY,60/)
+ assert.match(server,/createSignedUrl\(key,60/)
  assert.match(server,/idempotencyKey:'gemini-vip-fixture-order:'/)
  const checkout=readFileSync(new URL('../app/api/vip/checkout/route.ts',import.meta.url),'utf8')
  assert.match(checkout,/hashCode\(body\.code,cfg\.codeHmacKey\)/)
@@ -126,3 +126,5 @@ test('static implementation contract: database and raw-signature boundaries pres
  assert.match(checkout,/const user=await fixtureUser\(cfg\)/)
  assert.doesNotMatch(checkout,/body\.(amount|price|userId|priceId)/)
 })
+
+test('only fixed album and separately verified Founders bonus asset names are accepted',()=>{assert.equal(validAsset('album'),true);assert.equal(validAsset('bonus'),true);for(const v of [null,'../bonus.zip','fixture/founders-bonus-placeholder.zip','https://example.invalid/file','ALBUM'])assert.equal(validAsset(v),false)})

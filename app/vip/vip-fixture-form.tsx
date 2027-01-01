@@ -52,8 +52,8 @@ export function VipFixtureForm(){
    <p className="text-sm text-[#c6d1d3]">Fixture order status: <strong className="text-[#f7f1e7]">{status.state.replaceAll('_',' ')}</strong></p>
    {!finished.has(status.state)&&status.state!=='refunded'&&status.state!=='awaiting_payment'&&<form onSubmit={redeem} className="space-y-4">
     <fieldset className="space-y-2"><legend className="font-semibold text-[#f7f1e7]">Choose your invited album option</legend>
-    <label className="flex gap-2"><input type="radio" value="standard" name="offer" checked={offer==='standard'} disabled={pending} onChange={()=>setOffer('standard')}/>Standard Made to Rise · $9.99 (test only)</label>
-    <label className="flex gap-2"><input type="radio" value="founders" name="offer" checked={offer==='founders'} disabled={pending} onChange={()=>setOffer('founders')}/>Founders Album · $29.99 (test only; optional wall eligibility)</label>
+    <label className="flex gap-2"><input type="radio" value="standard" name="offer" checked={offer==='standard'} disabled={pending} onChange={()=>setOffer('standard')}/>Official 15-track album · $9.99 (test only)</label>
+    <label className="flex gap-2"><input type="radio" value="founders" name="offer" checked={offer==='founders'} disabled={pending} onChange={()=>setOffer('founders')}/>Founders Album · $29.99 (test only; official album, exclusive bonus collection and optional wall)</label>
     </fieldset>
     <label className="block text-sm font-semibold text-[#f7f1e7]">Invitation code<input className={inputStyle} type="text" value={code} onChange={e=>setCode(e.target.value)} autoComplete="off" spellCheck={false} required maxLength={64}/></label>
     <button className={buttonStyle} type="submit" disabled={busy}>{pending?'Continue fixture checkout':'Redeem invitation'}</button>
@@ -61,8 +61,10 @@ export function VipFixtureForm(){
    {pending&&<button type="button" onClick={()=>void refresh()} className="min-h-11 underline underline-offset-4">Refresh order status</button>}
    {finished.has(status.state)&&status.orderId&&<form action="/api/vip/download" method="POST">
     <input type="hidden" name="orderId" value={status.orderId}/>
-    <button className={buttonStyle} type="submit">Download synthetic fixture ZIP</button>
+    <input type="hidden" name="asset" value="album"/>
+    <button className={buttonStyle} type="submit">Download synthetic album ZIP</button>
    </form>}
+   {status.state==='paid'&&status.offer==='founders'&&status.orderId&&<form action="/api/vip/download" method="POST"><input type="hidden" name="orderId" value={status.orderId}/><input type="hidden" name="asset" value="bonus"/><button className={buttonStyle} type="submit">Download synthetic Founders bonus ZIP</button></form>}
    {status.state==='refunded'&&<p className="text-[#c6d1d3]">Fixture refund recorded; download access revoked.</p>}
   </>}
   <p role="status" className="text-sm text-[#c6d1d3]" aria-live="polite">{message}</p>

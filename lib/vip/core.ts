@@ -24,6 +24,11 @@ export const SKU = 'made-to-rise-fixture'
 export const MANIFEST = 'synthetic-fixture-v1'
 export const BUCKET = 'vip-album-fixtures'
 export const OBJECT_KEY = 'fixture/placeholder.zip'
+export const BONUS_OBJECT_KEY = 'fixture/founders-bonus-placeholder.zip'
+export const BONUS_MANIFEST = 'synthetic-founder-extras-v1'
+export type VipAsset = 'album' | 'bonus'
+export function bonusManifestForOffer(offer:VipOffer):string {return offer==='founders'?BONUS_MANIFEST:'none'}
+export function validAsset(value:unknown):value is VipAsset {return value==='album'||value==='bonus'}
 const FORBIDDEN_PROJECTS = new Set(['fmztdzujcrgzlsrlpaol', 'ngnhakdvvzrkyshtvhpz', 'foohyfiunfvhgaycbxmf'])
 
 type Env = Record<string, string | undefined>
@@ -88,6 +93,7 @@ export type SessionFacts = {
   offer: string | undefined
   sku: string | undefined
   manifest: string | undefined
+  bonusManifest: string | undefined
   paymentStatus: string
   status: string | null
   currency: string | null
@@ -116,7 +122,7 @@ export function verifySession(s:SessionFacts,o:ExpectedOrder): boolean {
     o.amount_cents === (o.offer==='founders'?FOUNDERS_PRICE_CENTS:STANDARD_PRICE_CENTS) && o.currency === 'usd' &&
     o.sku === SKU && o.manifest_id === MANIFEST && s.id.startsWith('cs_test_') &&
     (!o.stripe_session_id || o.stripe_session_id === s.id) && s.orderId === o.id &&
-    s.offer===o.offer && s.sku === SKU && s.manifest === MANIFEST && s.mode === 'payment' && s.livemode === false &&
+    s.offer===o.offer && s.bonusManifest===bonusManifestForOffer(o.offer) && s.sku === SKU && s.manifest === MANIFEST && s.mode === 'payment' && s.livemode === false &&
     s.currency === o.currency && s.amount === o.amount_cents && s.lineCount === 1 &&
     s.quantity === 1 && !!o.price_id && s.priceId === o.price_id && s.totalDiscount === 0
 }

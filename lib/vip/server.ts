@@ -4,8 +4,8 @@ import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
-import { BUCKET, MANIFEST, OBJECT_KEY, SKU, getVipConfig, isFixtureIdentity, sameOrigin,
-  type ExpectedOrder, type SessionFacts, type VipConfig, type VipState, type VipOffer } from './core'
+import { BUCKET, MANIFEST, OBJECT_KEY, BONUS_OBJECT_KEY, bonusManifestForOffer, SKU, getVipConfig, isFixtureIdentity, sameOrigin,
+  type ExpectedOrder, type SessionFacts, type VipConfig, type VipState, type VipOffer, type VipAsset } from './core'
 
 export type VipOrder = ExpectedOrder & { state: VipState; user_id:string; payment_intent_id:string|null; created_at:string }
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -66,7 +66,7 @@ export async function reserve(cfg:VipConfig,uid:string,codeHash:string,offer:Vip
 export function toFacts(s:Stripe.Checkout.Session):SessionFacts {
   const item=s.line_items?.data?.[0]
   const intent=typeof s.payment_intent==='string' ? s.payment_intent : s.payment_intent?.id ?? null
-  return { id:s.id,orderId:s.metadata?.vip_order_id,offer:s.metadata?.vip_offer,sku:s.metadata?.vip_sku,manifest:s.metadata?.vip_manifest,
+  return { id:s.id,orderId:s.metadata?.vip_order_id,offer:s.metadata?.vip_offer,sku:s.metadata?.vip_sku,manifest:s.metadata?.vip_manifest,bonusManifest:s.metadata?.vip_bonus_manifest,
     paymentStatus:s.payment_status,status:s.status,currency:s.currency,amount:s.amount_total,
     priceId:item?.price?.id,quantity:item?.quantity,lineCount:s.line_items?.has_more ? 2 : s.line_items?.data?.length??0,
     totalDiscount:s.total_details?.amount_discount??null,mode:s.mode,livemode:s.livemode,paymentIntentId:intent }
@@ -78,7 +78,7 @@ export async function checkout(cfg:VipConfig,order:VipOrder,userId:string,email:
   if(order.stripe_session_id){
     const existing=await stripe.checkout.sessions.retrieve(order.stripe_session_id)
     if (existing.livemode || !existing.id.startsWith('cs_test_') || existing.metadata?.vip_order_id!==order.id ||
-        existing.metadata?.vip_sku!==SKU || existing.metadata?.vip_manifest!==MANIFEST || existing.metadata?.vip_offer!==order.offer ||
+        existing.metadata?.vip_sku!==SKU || existing.metadata?.vip_manifest!==MANIFEST || existing.metadata?.vip_offer!==order.offer || existing.metadata?.vip_bonus_manifest!==bonusManifestForOffer(order.offer) ||
         existing.amount_total!==order.amount_cents || existing.currency!==order.currency) throw new Error('VIP session mismatch')
     return existing.status==='open' && existing.url?.startsWith('https://checkout.stripe.com/') ? existing.url : null
   }
@@ -88,12 +88,12 @@ export async function checkout(cfg:VipConfig,order:VipOrder,userId:string,email:
   if(order.amount_cents!==expectedAmount || order.price_id!==expectedPrice)throw new Error('Fixture price changed')
   const price=await stripe.prices.retrieve(expectedPrice)
   if(price.livemode || !price.active || price.type!=='one_time' || price.currency!=='usd' ||
-      price.unit_amount!==expectedAmount || price.metadata?.vip_sku!==SKU || price.metadata?.vip_manifest!==MANIFEST || price.metadata?.vip_offer!==order.offer)
+      price.unit_amount!==expectedAmount || price.metadata?.vip_sku!==SKU || price.metadata?.vip_manifest!==MANIFEST || price.metadata?.vip_offer!==order.offer || price.metadata?.vip_bonus_manifest!==bonusManifestForOffer(order.offer))
     throw new Error('Unverified fixture price')
   // Fixed parameters across concurrent calls; never release a hold merely on a clock.
   const expiresAt=Math.floor(new Date(order.created_at).getTime()/1000)+45*60
   if(expiresAt < Math.floor(Date.now()/1000)+31*60) return null
-  const metadata={vip_order_id:order.id,vip_sku:SKU,vip_manifest:MANIFEST,vip_offer:order.offer}
+  const metadata={vip_order_id:order.id,vip_sku:SKU,vip_manifest:MANIFEST,vip_offer:order.offer,vip_bonus_manifest:bonusManifestForOffer(order.offer)}
   const session=await stripe.checkout.sessions.create({
     mode:'payment', line_items:[{price:expectedPrice,quantity:1}],payment_method_types:['card'],
     customer_email:email,client_reference_id:order.id,metadata,payment_intent_data:{metadata},
@@ -106,15 +106,17 @@ export async function checkout(cfg:VipConfig,order:VipOrder,userId:string,email:
   if(error || data!==true)throw new Error('Checkout pending reconciliation')
   return session.url
 }
-export async function signedFixtureDownload(cfg:VipConfig,orderId:string,uid:string):Promise<string|null> {
-  const {data,error}=await db(cfg).rpc('vip_grant_fixture_download',{p_order:orderId,p_user:uid})
+export async function signedFixtureDownload(cfg:VipConfig,orderId:string,uid:string,assetKind:VipAsset):Promise<string|null> {
+  const rpc=assetKind==='bonus'?'vip_grant_fixture_bonus_download':'vip_grant_fixture_download'
+  const {data,error}=await db(cfg).rpc(rpc,{p_order:orderId,p_user:uid})
   if(error)throw new Error('VIP entitlement unavailable')
   if(!data)return null
   // Refuse even to sign a misconfigured publicly accessible bucket. The fixed object key is a dummy ZIP only.
   const storage=db(cfg).storage
   const bucket=await storage.getBucket(BUCKET)
   if(bucket.error || !bucket.data || bucket.data.public!==false)throw new Error('Fixture bucket is not private')
-  const {data:asset,error:assetError}=await storage.from(BUCKET).createSignedUrl(OBJECT_KEY,60,{download:'made-to-rise-SYNTHETIC-fixture.zip'})
+  const key=assetKind==='bonus'?BONUS_OBJECT_KEY:OBJECT_KEY
+  const {data:asset,error:assetError}=await storage.from(BUCKET).createSignedUrl(key,60,{download:assetKind==='bonus'?'founders-bonus-SYNTHETIC-fixture.zip':'made-to-rise-SYNTHETIC-fixture.zip'})
   if(assetError || !asset?.signedUrl)throw new Error('Fixture not available')
   const url=new URL(asset.signedUrl)
   if(url.origin!==cfg.databaseUrl || !url.pathname.includes('/object/sign/'+BUCKET+'/'))throw new Error('Unexpected fixture URL')

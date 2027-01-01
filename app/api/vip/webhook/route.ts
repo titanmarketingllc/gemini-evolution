@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server'
 import Stripe from 'stripe'
-import { MANIFEST,SKU,sessionOutcome,verifySession } from '@/lib/vip/core'
+import { MANIFEST,SKU,bonusManifestForOffer,sessionOutcome,verifySession } from '@/lib/vip/core'
 import { config,db,json,loadOrder,stripeClient,toFacts,unavailable,UUID } from '@/lib/vip/server'
 export const runtime='nodejs'
 export const dynamic='force-dynamic'
@@ -45,7 +45,7 @@ export async function POST(req:NextRequest) {
        const charge=payment.latest_charge
        if(payment.livemode || payment.status!=='succeeded' || payment.amount_received!==order.amount_cents ||
         payment.currency!==order.currency || payment.metadata?.vip_order_id!==order.id ||
-        payment.metadata?.vip_sku!==SKU || payment.metadata?.vip_manifest!==MANIFEST || payment.metadata?.vip_offer!==order.offer ||
+        payment.metadata?.vip_sku!==SKU || payment.metadata?.vip_manifest!==MANIFEST || payment.metadata?.vip_offer!==order.offer || payment.metadata?.vip_bonus_manifest!==bonusManifestForOffer(order.offer) ||
         !charge || typeof charge==='string' || charge.refunded || charge.amount_refunded>0)
           return json({error:'Payment reconciliation pending.'},503)
      }
