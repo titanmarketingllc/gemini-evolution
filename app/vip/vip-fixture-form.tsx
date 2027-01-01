@@ -1,6 +1,7 @@
 'use client'
 import { useCallback,useEffect,useState,type FormEvent } from 'react'
 import { FixtureCodeAdmin } from './fixture-code-admin'
+import { FixtureCommunications } from './fixture-communications'
 type Offer={id:'standard'|'founders';label:string;amount:number;listAmount?:number;description:string}
 type Status={state:string;orderId?:string;offer?:'standard'|'founders';gate?:boolean;offers?:Offer[];admin?:boolean}
 const inputStyle='mt-1 w-full rounded-md border border-[#d5a15c]/35 bg-[#0d1722] px-3 py-3 text-[#f7f1e7]'
@@ -76,6 +77,7 @@ export function VipFixtureForm(){
    </form>}
    {status.state==='paid'&&status.offer==='founders'&&status.orderId&&<form action="/api/vip/download" method="POST"><input type="hidden" name="orderId" value={status.orderId}/><input type="hidden" name="asset" value="bonus"/><button className={buttonStyle} type="submit">Download synthetic Founders bonus ZIP</button></form>}
    {status.state==='refunded'&&<p className="text-[#c6d1d3]">Fixture refund recorded; download access revoked.</p>}
+   <FixtureCommunications orderState={status.state}/>
    {status.admin&&<FixtureCodeAdmin/>}
   </>}
   <p role="status" className="text-sm text-[#c6d1d3]" aria-live="polite">{message}</p>

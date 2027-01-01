@@ -1,0 +1,56 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {PGlite} from '@electric-sql/pglite'
+test('outbox and conversion ledger atomic/dedup, separate newsletter consent and revocation',async()=>{
+ const pg=new PGlite(), uid=n=>'abababab-abab-4aba-abab-'+String(n).padStart(12,'0')
+ const scalar=async(sql,args=[])=>Object.values((await pg.query(sql,args)).rows[0])[0]
+ try{
+  await pg.exec("CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS; CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY); CREATE SCHEMA storage; CREATE TABLE storage.buckets(id text PRIMARY KEY,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]); CREATE TABLE storage.objects(bucket_id text); ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;")
+  for(const f of ['003_vip_album_fixture.sql','004_vip_founders_fixture.sql','005_vip_founders_bonus_fixture.sql','006_vip_invite_gate_fixture.sql','007_vip_customer_journey_fixture.sql'])await pg.exec(readFileSync(new URL(f,import.meta.url),'utf8'))
+  for(let n=1;n<=4;n++)await pg.query('INSERT INTO auth.users VALUES($1)',[uid(n)])
+  await pg.query("INSERT INTO vip_codes(code_hash,source_label,kind,active,expires_at,max_uses) VALUES($1,'fixture-paid','paid',true,'2099-01-01',5),($2,'fixture-comp','comp',true,'2099-01-01',5)",['a'.repeat(64),'b'.repeat(64)])
+  const open=(u,h)=>scalar('SELECT vip_open_gate_fixture($1,$2)',[u,h.repeat(64)])
+  const reserve=(u,offer)=>scalar('SELECT vip_reserve_gated_fixture($1,$2,$3,$4)',[u,offer==='standard'?999:2999,'price_fixture_'+offer,offer])
+  const settle=(o,event,outcome='paid')=>scalar('SELECT vip_apply_fixture_session($1,$2,$3,$4,$5,$6,$7,$8)',[o,'cs_test_journey',event,'fixture.checkout',outcome,outcome==='paid'?'pi_journey':null,2999,'usd'])
+  const rowCount=table=>scalar('SELECT count(*)::int FROM '+table)
+  assert.equal(await scalar('SELECT vip_newsletter_state_fixture($1)',[uid(1)]),false)
+  assert.equal(await scalar('SELECT vip_record_newsletter_fixture($1,true,false,$2)',[uid(1),'fixture-newsletter-v1']),false)
+  assert.equal(await scalar('SELECT vip_record_newsletter_fixture($1,true,true,$2)',[uid(1),'wrong-version']),false)
+  assert.equal(await rowCount('vip_newsletter_consent_events'),0)
+  await open(uid(1),'a');const p=await reserve(uid(1),'founders')
+  assert.equal(p.state,'reserved');assert.equal(await rowCount('vip_receipt_outbox'),0)
+  await settle(p.order_id,'evt_pending','awaiting_payment');assert.equal(await rowCount('vip_conversion_ledger'),0)
+  assert.equal(await settle(p.order_id,'evt_paid'),'paid');assert.equal(await settle(p.order_id,'evt_paid'),'duplicate')
+  assert.equal(await rowCount('vip_receipt_outbox'),1);assert.equal(await rowCount('vip_conversion_ledger'),1)
+  assert.equal(await scalar('SELECT event_name FROM vip_conversion_ledger'),'purchase')
+  assert.equal(await scalar('SELECT value_cents FROM vip_conversion_ledger'),2999)
+  assert.equal(await scalar('SELECT vip_newsletter_state_fixture($1)',[uid(1)]),false)
+  const mine=(await pg.query('SELECT * FROM vip_receipt_state_fixture($1)',[uid(1)])).rows
+  assert.equal(mine[0].status,'fixture_queued');assert.equal(mine[0].kind,'paid_album_delivery');assert.equal('user_id' in mine[0],false)
+  assert.equal((await pg.query('SELECT * FROM vip_receipt_state_fixture($1)',[uid(2)])).rows.length,0)
+  await open(uid(2),'b');const comp=await reserve(uid(2),'standard')
+  assert.equal(comp.state,'comped');assert.equal((await reserve(uid(2),'standard')).order_id,comp.order_id)
+  assert.equal(await scalar("SELECT value_cents FROM vip_conversion_ledger WHERE event_name='comp_redemption'"),0)
+  assert.equal(await scalar("SELECT count(*)::int FROM vip_conversion_ledger WHERE event_name='purchase'"),1)
+  assert.equal(await scalar("SELECT kind FROM vip_receipt_outbox WHERE order_id=$1",[comp.order_id]),'complimentary_album_delivery')
+  assert.equal(await scalar('SELECT vip_apply_fixture_refund($1,$2,$3,$4,$5)',[p.order_id,'evt_refund','pi_journey',2999,'usd']),'refunded')
+  assert.equal(await scalar('SELECT vip_apply_fixture_refund($1,$2,$3,$4,$5)',[p.order_id,'evt_refund','pi_journey',2999,'usd']),'duplicate')
+  assert.equal(await rowCount('vip_receipt_outbox'),3);assert.equal(await rowCount('vip_conversion_ledger'),3)
+  assert.equal(await scalar("SELECT value_cents FROM vip_conversion_ledger WHERE event_name='refund'"),2999)
+  const fields=(await pg.query("SELECT column_name FROM information_schema.columns WHERE table_name='vip_conversion_ledger'")).rows.map(x=>x.column_name)
+  assert.ok(!fields.some(f=>/email|user_id|code|ip_address/i.test(f)))
+  assert.equal(await scalar('SELECT vip_record_newsletter_fixture($1,true,true,$2)',[uid(3),'fixture-newsletter-v1']),true)
+  assert.equal(await scalar('SELECT vip_record_newsletter_fixture($1,true,true,$2)',[uid(3),'fixture-newsletter-v1']),true)
+  assert.equal(await scalar('SELECT vip_newsletter_state_fixture($1)',[uid(3)]),true)
+  assert.equal(await scalar('SELECT vip_record_newsletter_fixture($1,false,false,$2)',[uid(3),'fixture-newsletter-v1']),true)
+  assert.equal(await scalar('SELECT vip_record_newsletter_fixture($1,false,false,$2)',[uid(3),'fixture-newsletter-v1']),true)
+  assert.equal(await scalar('SELECT vip_newsletter_state_fixture($1)',[uid(3)]),false)
+  assert.equal(await rowCount('vip_newsletter_consent_events'),2)
+  assert.equal(await rowCount('vip_receipt_outbox'),3)
+  // Rollback proves receipt+conversion+entitlement all part of the order transaction.
+  await pg.exec('BEGIN');await open(uid(4),'b');const r=await reserve(uid(4),'standard');assert.equal(r.state,'comped');assert.equal(await rowCount('vip_receipt_outbox'),4);await pg.exec('ROLLBACK')
+  assert.equal(await rowCount('vip_receipt_outbox'),3);assert.equal(await rowCount('vip_conversion_ledger'),3)
+  await pg.exec('SET ROLE anon');await assert.rejects(()=>pg.query('SELECT * FROM vip_receipt_outbox'));await assert.rejects(()=>pg.query('SELECT * FROM vip_conversion_ledger'));await assert.rejects(()=>pg.query('SELECT vip_newsletter_state_fixture($1)',[uid(3)]));await assert.rejects(()=>pg.query('SELECT * FROM vip_receipt_state_fixture($1)',[uid(1)]));await pg.exec('RESET ROLE')
+ }finally{await pg.close()}
+})
