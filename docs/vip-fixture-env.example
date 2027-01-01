@@ -20,3 +20,6 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=
 
 # Optional fixture-only moderator emails, subset of VIP_TEST_IDENTITIES.
 VIP_FIXTURE_MODERATOR_IDENTITIES=
+
+# Optional fixture-only owner administrator email, independently seeded DB role.
+VIP_FIXTURE_ADMIN_IDENTITIES=

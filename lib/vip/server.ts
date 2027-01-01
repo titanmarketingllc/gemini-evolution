@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
-import { BUCKET, MANIFEST, OBJECT_KEY, BONUS_OBJECT_KEY, bonusManifestForOffer, SKU, getVipConfig, isFixtureIdentity, sameOrigin,
+import { BUCKET, MANIFEST, OBJECT_KEY, BONUS_OBJECT_KEY, bonusManifestForOffer, SKU, STANDARD_PRICE_CENTS, FOUNDERS_PRICE_CENTS, getVipConfig, isFixtureIdentity, sameOrigin,
   type ExpectedOrder, type SessionFacts, type VipConfig, type VipState, type VipOffer, type VipAsset } from './core'
 
 export type VipOrder = ExpectedOrder & { state: VipState; user_id:string; payment_intent_id:string|null; created_at:string }
@@ -58,8 +58,8 @@ export async function latestOrder(cfg:VipConfig,uid:string):Promise<VipOrder|nul
   if(error) throw new Error('VIP order unavailable')
   return data as VipOrder|null
 }
-export async function reserve(cfg:VipConfig,uid:string,codeHash:string,offer:VipOffer):Promise<{ok:boolean;limited?:boolean;order_id?:string}> {
-  const {data,error}=await db(cfg).rpc('vip_reserve_fixture',{p_user:uid,p_code_hash:codeHash,p_offer:offer,p_amount:offer==='founders'?cfg.fixtureFounderPriceCents:cfg.fixturePriceCents,p_price:offer==='founders'?cfg.fixtureFounderPriceId:cfg.fixturePriceId})
+export async function reserve(cfg:VipConfig,uid:string,offer:VipOffer):Promise<{ok:boolean;limited?:boolean;order_id?:string}> {
+  const {data,error}=await db(cfg).rpc('vip_reserve_gated_fixture',{p_user:uid,p_offer:offer,p_amount:offer==='founders'?cfg.fixtureFounderPriceCents:cfg.fixturePriceCents,p_price:offer==='founders'?cfg.fixtureFounderPriceId:cfg.fixturePriceId})
   if(error || !data || typeof data!=='object')throw new Error('VIP reservation unavailable')
   return data
 }
@@ -122,3 +122,7 @@ export async function signedFixtureDownload(cfg:VipConfig,orderId:string,uid:str
   if(url.origin!==cfg.databaseUrl || !url.pathname.includes('/object/sign/'+BUCKET+'/'))throw new Error('Unexpected fixture URL')
   return url.toString()
 }
+
+export async function gateKind(cfg:VipConfig,uid:string):Promise<'paid'|'comp'|null>{const {data,error}=await db(cfg).rpc('vip_gate_kind_fixture',{p_user:uid}); if(error)throw Error('Gate unavailable'); return data==='paid'||data==='comp'?data:null}
+export function gateOffers(kind:'paid'|'comp'|null){if(!kind)return [];if(kind==='comp')return [{id:'standard',label:'Official 15-track Made to Rise',amount:0,listAmount:STANDARD_PRICE_CENTS,description:'100% invitation coupon. No payment card required.'}];return [{id:'standard',label:'Official 15-track Made to Rise',amount:STANDARD_PRICE_CENTS,description:'The complete official album.'},{id:'founders',label:'Founders Album',amount:FOUNDERS_PRICE_CENTS,description:'Official album plus separately entitled exclusive alternate versions and non-album cuts; bonus titles being finalized. Optional Founders Wall.'}]}
+export async function fixtureCodeAdmin(cfg:VipConfig,user:{id:string;email?:string|null}):Promise<boolean>{if(!user.email||!cfg.fixtureIdentities.has(user.email.toLowerCase())||!(process.env.VIP_FIXTURE_ADMIN_IDENTITIES??'').split(',').map(s=>s.trim().toLowerCase()).includes(user.email.toLowerCase()))return false;const {data,error}=await db(cfg).from('vip_code_admins').select('active').eq('user_id',user.id).maybeSingle();if(error)throw Error('Admin unavailable');return data?.active===true}

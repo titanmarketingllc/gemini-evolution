@@ -1,6 +1,5 @@
 import { NextRequest } from 'next/server'
-import { hashCode } from '@/lib/vip/core'
-import { checkout,config,fixtureUser,json,loadOrder,originOK,readJson,reserve,stateView,unavailable } from '@/lib/vip/server'
+import { checkout,config,fixtureUser,json,loadOrder,originOK,readJson,reserve,stateView,gateKind,unavailable } from '@/lib/vip/server'
 export const runtime='nodejs'
 export const dynamic='force-dynamic'
 export async function POST(req:NextRequest) {
@@ -12,9 +11,10 @@ export async function POST(req:NextRequest) {
     if(!user || !user.email)return json({error:'Fixture sign-in required.'},401)
     const body=await readJson(req)
     if(!body || (body.offer!=='standard'&&body.offer!=='founders'))return json({error:'Choose an album option.'},400)
-    // Malformed codes still pass through the reservation rate limiter, without matching a valid hash.
-    const codeHash=hashCode(body.code,cfg.codeHmacKey)??'invalid-format'
-    const result=await reserve(cfg,user.id,codeHash,body.offer)
+    if(Object.keys(body).some(k=>k!=='offer'))return json({error:'Invalid request.'},400)
+    const kind=await gateKind(cfg,user.id)
+    if(!kind || (kind==='comp'&&body.offer!=='standard'))return json({error:'Invitation is not available.'},403)
+    const result=await reserve(cfg,user.id,body.offer)
     if(!result.ok || !result.order_id) return json({error:'Invitation is not available.'},result.limited?429:400)
     const order=await loadOrder(cfg,result.order_id,user.id)
     if(!order)return json({error:'Order unavailable.'},503)

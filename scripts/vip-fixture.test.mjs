@@ -121,10 +121,15 @@ test('static implementation contract: database and raw-signature boundaries pres
  assert.match(server,/createSignedUrl\(key,60/)
  assert.match(server,/idempotencyKey:'gemini-vip-fixture-order:'/)
  const checkout=readFileSync(new URL('../app/api/vip/checkout/route.ts',import.meta.url),'utf8')
- assert.match(checkout,/hashCode\(body\.code,cfg\.codeHmacKey\)/)
+ const gate=readFileSync(new URL('../app/api/vip/gate/route.ts',import.meta.url),'utf8')
+ assert.match(gate,/hashCode\(body\.code,cfg\.codeHmacKey\)/)
+ assert.match(checkout,/gateKind\(cfg,user.id\)/)
+ assert.doesNotMatch(checkout,/body\.code/)
  assert.match(checkout,/body\.offer/)
  assert.match(checkout,/const user=await fixtureUser\(cfg\)/)
  assert.doesNotMatch(checkout,/body\.(amount|price|userId|priceId)/)
 })
 
 test('only fixed album and separately verified Founders bonus asset names are accepted',()=>{assert.equal(validAsset('album'),true);assert.equal(validAsset('bonus'),true);for(const v of [null,'../bonus.zip','fixture/founders-bonus-placeholder.zip','https://example.invalid/file','ALBUM'])assert.equal(validAsset(v),false)})
+
+test('offers are not rendered on locked page and checkout is gate-only',()=>{const page=readFileSync(new URL('../app/vip/page.tsx',import.meta.url),'utf8');assert.doesNotMatch(page,/\$9\.99|\$29\.99|APPROVED_ALBUM_PRICE_CENTS/);const route=readFileSync(new URL('../app/api/vip/status/route.ts',import.meta.url),'utf8');assert.match(route,/offers:gateOffers\(kind\)/);const server=readFileSync(new URL('../lib/vip/server.ts',import.meta.url),'utf8');assert.match(server,/if\(!kind\)return \[\]/);assert.match(server,/amount:0,listAmount:STANDARD_PRICE_CENTS/);assert.match(server,/vip_reserve_gated_fixture/);const checkout=readFileSync(new URL('../app/api/vip/checkout/route.ts',import.meta.url),'utf8');assert.match(checkout,/order.state==='comped'[\s\S]+return json\(stateView\(order\)\)[\s\S]+await checkout/);const admin=readFileSync(new URL('../app/api/vip/admin-codes/route.ts',import.meta.url),'utf8');assert.match(admin,/randomBytes\(18\)/);assert.match(admin,/hashCode\(code,cfg.codeHmacKey\)/)})

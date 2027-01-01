@@ -91,7 +91,7 @@ export default function FounderWallPage(){
     <div className="ge-shell"><p className="ge-kicker">Voices of hope</p><h2 id="voices-heading">Words of encouragement</h2><p className="mx-auto mt-4 max-w-xl text-[#c6d1d3] leading-relaxed">In time, this will be a home for genuine stories from supporters who choose to share how faith and encouragement have impacted them. No testimony has been published yet. Any future contribution will be voluntary and separately consented.</p></div>
    </section>
    <section className="ge-shell py-14 sm:py-20 text-center">
-    <p className="ge-kicker">Stand with us</p><h2>Be part of the beginning.</h2><p className="mx-auto mt-4 max-w-xl leading-relaxed text-[#c6d1d3]">The planned $29.99 Founders Album includes the official 15-track Made to Rise album plus an exclusive collection of alternate versions and non-album cuts (titles being finalized). Public recognition is optional. Early access purchase is not yet available.</p>
+    <p className="ge-kicker">Stand with us</p><h2>Be part of the beginning.</h2><p className="mx-auto mt-4 max-w-xl leading-relaxed text-[#c6d1d3]">Invited supporters can explore the Founders Album, which includes the official 15-track Made to Rise album plus an exclusive collection of alternate versions and non-album cuts (titles being finalized). Public recognition is optional. Early access purchase is not yet available.</p>
     <div className="mt-8 flex flex-wrap justify-center gap-3"><Link href="/vip" className="ge-button ge-button-outline">Explore invitation access</Link><Link href="/releases/made-to-rise" className="ge-button ge-button-outline">Made to Rise</Link></div>
    </section>
  </div>

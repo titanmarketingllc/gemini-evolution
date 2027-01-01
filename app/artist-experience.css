@@ -144,3 +144,49 @@
 .ge-press-asset-list a{display:flex;gap:13px;align-items:center;padding:16px;background:#142737;border:1px solid #ffffff20;border-radius:5px}.ge-press-asset-list a>span:nth-child(2){display:grid;gap:4px;min-width:0}.ge-press-asset-list strong{font-size:15px}.ge-press-asset-list small{color:var(--ge-text-muted);font-size:12px}.ge-press-asset-list a>svg{margin-left:auto;flex:none}.ge-press-asset-list a:hover{border-color:var(--ge-gold)}
 @media(max-width:900px){.ge-press-grid{grid-template-columns:1fr}.ge-press-bio{grid-template-columns:minmax(0,1fr) minmax(0,.55fr)}}
 @media(max-width:639px){.ge-press-hero,.ge-press-bio,.ge-press-asset-list{grid-template-columns:1fr}.ge-press-hero{padding-block:34px 40px;gap:26px}.ge-press-hero h1{font-size:3.1rem}.ge-press-cover{max-width:280px}.ge-press-grid,.ge-press-bio{padding-block:36px}.ge-press-facts{padding:18px}.ge-press-portrait{max-width:300px}.ge-press-asset-list a{padding:12px}.ge-press-assets{padding-block:36px 12px}}
+
+/* Founder editorial feature: private draft for owner approval. */
+.ge-founder-journey{padding-block:52px 18px}
+.ge-journey-grid{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.ge-journey-grid li{position:relative;min-width:0;background:#142737;border:1px solid #d5a15c32;border-radius:4px;padding:23px 18px 21px}
+.ge-journey-number{display:block;color:#d5a15c;font-family:var(--font-playfair),Georgia,serif;font-size:2rem;line-height:1;margin-bottom:23px}
+.ge-journey-grid li .ge-kicker{font-size:10px;letter-spacing:.12em;margin-bottom:8px}
+.ge-journey-grid h3{font-family:var(--font-playfair),Georgia,serif;font-size:1.6rem;color:var(--ge-ivory);font-weight:600}
+.ge-journey-grid li>p:last-child{font-size:14px;line-height:1.65;margin-top:12px;color:var(--ge-text-muted)}
+.ge-founder-story #my-story{scroll-margin-top:90px}
+.ge-founder-story .ge-story-body{max-width:730px}
+.ge-founder-studio{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:clamp(26px,5vw,72px);padding-block:60px 20px}
+.ge-founder-studio figure{margin:0;min-width:0}
+.ge-founder-studio img{width:100%;height:auto;aspect-ratio:1500/644;object-fit:cover;border:1px solid #d5a15c40;border-radius:4px}
+.ge-founder-studio figcaption{font-size:11px;margin-top:9px;color:var(--ge-text-muted)}
+.ge-founder-studio div>p:not(.ge-kicker),.ge-founder-album p:not(.ge-kicker){color:var(--ge-text-muted);font-size:1.04rem;line-height:1.75;margin-top:15px}
+.ge-founder-album{padding-block:62px 44px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.55fr);align-items:center;gap:28px;border-bottom:1px solid #ffffff20}
+.ge-founder-album-action{justify-self:end}
+@media(max-width:900px){.ge-journey-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ge-founder-studio,.ge-founder-album{grid-template-columns:1fr}.ge-founder-album-action{justify-self:start}}
+@media(max-width:639px){.ge-founder-journey{padding-block:36px 8px}.ge-journey-grid{grid-template-columns:1fr;gap:10px;margin-top:20px}.ge-journey-grid li{padding:17px 18px}.ge-journey-number{font-size:1.5rem;margin-bottom:10px}.ge-journey-grid h3{font-size:1.45rem}.ge-founder-studio{padding-block:38px 10px;gap:23px}.ge-founder-studio img{aspect-ratio:350/190;object-position:60% 50%}.ge-founder-album{padding-block:40px 30px}.ge-founder-album-action,.ge-founder-album-action .ge-button{width:100%}.ge-founder-story .ge-about-values{padding-top:36px}}
+
+/* Real editorial photographs: authentic personal moments alongside the testimony. */
+.ge-founder-photo{margin:30px 0 0;max-width:100%;min-width:0}
+.ge-founder-photo picture{display:block;border-radius:5px;overflow:hidden;border:1px solid #8f6b4333;background:#e4ddd0;box-shadow:0 14px 32px #0d17221a}
+.ge-founder-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.ge-founder-photo figcaption{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:5px 10px;margin-top:10px;color:#394754;font-size:12px;line-height:1.45}
+.ge-founder-photo figcaption span{color:#825829;text-transform:uppercase;letter-spacing:.08em;font-weight:700;font-size:9px}
+@media(min-width:640px) and (max-width:900px){.ge-founder-photo{max-width:560px}}
+@media(max-width:639px){.ge-founder-photo{margin-top:22px}.ge-founder-photo figcaption{font-size:11px}}
+
+/* Family photograph stays within the biographical journey, separate from the testimony. */
+.ge-founder-family{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(20px,5vw,65px);align-items:center;margin-block:38px 15px;padding:clamp(20px,4vw,42px);border:1px solid #d5a15c32;border-radius:5px;background:#142737}
+.ge-founder-family .ge-founder-photo{margin:0;max-width:650px;justify-self:end;width:100%}
+.ge-founder-family .ge-founder-photo picture{border-color:#d5a15c40;background:#0d1722;box-shadow:0 14px 32px #0003}
+.ge-founder-family .ge-founder-photo figcaption{color:var(--ge-text-muted)}
+.ge-founder-family .ge-founder-photo figcaption span{color:var(--ge-gold)}
+@media(max-width:639px){.ge-founder-family{grid-template-columns:1fr;gap:18px;padding:16px;margin-top:26px}.ge-founder-family .ge-founder-photo{justify-self:stretch}}
+
+/* Small nondynamic personal album: preserve the full original framing and faces. */
+.ge-family-album{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin-top:4px;padding-top:25px;border-top:1px solid #d5a15c32}
+.ge-family-album-tile{margin:0;min-width:0;grid-column:span 2}
+.ge-family-album-feature{grid-column:span 3}
+.ge-family-album-tile picture{display:block;overflow:hidden;border:1px solid #d5a15c33;border-radius:4px;background:#0d1722}
+.ge-family-album-tile img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain}
+.ge-family-album-tile figcaption{color:var(--ge-text-muted);font-size:12px;line-height:1.4;margin-top:8px}
+@media(max-width:639px){.ge-family-album{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:0;padding-top:16px}.ge-family-album-tile,.ge-family-album-feature{grid-column:span 1}.ge-family-album-tile:first-child{grid-column:1/-1}.ge-family-album-tile figcaption{font-size:10px;margin-top:5px}}
