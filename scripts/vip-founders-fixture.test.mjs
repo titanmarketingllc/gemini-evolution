@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {parseFixtureFounder,fixtureLink,moderatorAllowed,canDisplayFounder,donationAccounting,APPROVED_ALBUM_PRICE_CENTS,APPROVED_FOUNDERS_PRICE_CENTS,BLOOM_GIVING_URL} from '../lib/vip/founder-core.ts'
+import {showFoundersConcept,parseFixtureFounder,fixtureLink,moderatorAllowed,canDisplayFounder,donationAccounting,APPROVED_ALBUM_PRICE_CENTS,APPROVED_FOUNDERS_PRICE_CENTS,BLOOM_GIVING_URL} from '../lib/vip/founder-core.ts'
 
 import {STANDARD_PRICE_CENTS,FOUNDERS_PRICE_CENTS} from '../lib/vip/core.ts'
 const draft={displayName:'Fixture Founder 01',photoStyle:'sunrise',photoRights:true,linkKind:'charity',linkUrl:'https://example.invalid/charity',consent:true}
@@ -49,3 +49,5 @@ test('donation accounting reconciles donor gross independently of fees/refunds; 
  assert.equal(x.netReceiptCents,-59);assert.equal(x.remittanceTargetCents,0);assert.equal(x.netReceiptCents+x.studioTopUpCents,0)
  for(const bad of [donationAccounting(0,30),donationAccounting(1000,-1),donationAccounting(1000,30,1100),donationAccounting(3.14,1)])assert.equal(bad,null)
 })
+
+test('fictional concept examples never render in production or other branches',()=>{assert.equal(showFoundersConcept({VERCEL_ENV:'preview',VERCEL_GIT_COMMIT_REF:'launch/vip-album-fixture-dec31'}),true);for(const e of [{},{VERCEL_ENV:'production',VERCEL_GIT_COMMIT_REF:'launch/vip-album-fixture-dec31'},{VERCEL_ENV:'preview',VERCEL_GIT_COMMIT_REF:'main'},{VERCEL_ENV:'preview'}])assert.equal(showFoundersConcept(e),false)})

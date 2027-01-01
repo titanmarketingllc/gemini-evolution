@@ -54,3 +54,6 @@ export function donationAccounting(grossCents:number,feeCents:number|null,refund
  return {grossCents,feeCents,refundedCents,remittanceTargetCents:target,
  netReceiptCents:feeCents===null?null:target-feeCents,studioTopUpCents:feeCents,settled:feeCents!==null}
 }
+
+// Visual examples are static, fictional, and available ONLY on the protected draft branch's preview deployment.
+export function showFoundersConcept(e:Record<string,string|undefined>):boolean {return e.VERCEL_ENV==='preview'&&e.VERCEL_GIT_COMMIT_REF==='launch/vip-album-fixture-dec31'}
