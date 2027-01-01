@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { madeToRise, release } from '@/lib/made-to-rise'
 
-const links = [{ href: '/', label: 'Home' },{ href: madeToRise.path, label: 'Made to Rise' },{ href: '/about', label: 'Meet Drew' },{ href: '/#listen', label: 'Listen' }]
+const links = [{ href: '/', label: 'Home' },{ href: madeToRise.path, label: 'Made to Rise' },{ href: '/about', label: 'Meet Drew' },{ href: '/#listen', label: 'Listen' }, { href: '/press', label: 'Press' }]
 export function Header() {
   const [open, setOpen] = useState(false)
   return <header className="ge-header">

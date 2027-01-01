@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { madeToRise, release } from '@/lib/made-to-rise'
 import { SocialLinks } from '@/components/artist/artist-experience'
 
-const links = [{ href: '/', label: 'Home' },{ href: madeToRise.path, label: 'Made to Rise' },{ href: '/about', label: 'Meet Drew' },{ href: '/#listen', label: 'Listen' }]
+const links = [{ href: '/', label: 'Home' },{ href: madeToRise.path, label: 'Made to Rise' },{ href: '/about', label: 'Meet Drew' },{ href: '/#listen', label: 'Listen' }, { href: '/press', label: 'Press' }]
 export function Footer() {
   return <footer className="ge-footer pb-24 md:pb-0">
     <div className="ge-shell py-10">

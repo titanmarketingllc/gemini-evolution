@@ -11,3 +11,5 @@ The preview MP3 is the authorized 17.04 s isolated excerpt of the approved origi
 VIP is informational only: no price, code, transaction, email collection, checkout link, live data access or payment. Root commerce audit owns secure invitation-only implementation. No church affiliation/donation claim or confirmed collaborating musicians. AI process accurately disclosed, no individual tool branding.
 
 Final Figma polish: two-line headline, real portrait resize-only derivatives (420 px / 840 px WebP) with original JPEG fallback, an editorial illustrated interlude on home and warm-ivory standalone body, expanded album teaser. 
+
+Added /press with accurate short and long bios, release facts, approved visual downloads, 17-second player and verified public Table Rock Studios contact route. No private contact details or full unreleased assets. Updated nav, footer, sitemap and public llms summary.

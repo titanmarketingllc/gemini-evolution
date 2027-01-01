@@ -146,6 +146,7 @@ Gemini Evolution is a real, founder-led project, not affiliated with Google Gemi
 
 - [Artist home](https://www.thegeminievolution.com/): Official Gemini Evolution website.
 - [About Drew Callison](https://www.thegeminievolution.com/about): The person behind Gemini Evolution.
+- [Official press and media](https://www.thegeminievolution.com/press): Artist biographies, release facts, approved artwork, short listening excerpt and studio contact.
 - [Made to Rise](https://www.thegeminievolution.com/releases/made-to-rise): ${state.llmsStatus} The original recording of “I’m Still Standing” opens the album.
 - [${state.llmsLinkText}](${state.href}): ${state.llmsLinkDetail}${fallback}${links ? '\n' + links : ''}
 - [Official Spotify artist profile](https://open.spotify.com/artist/0OeVlYRa59RUXZjwVVAkW2): Artist identity; check release state for playback.
