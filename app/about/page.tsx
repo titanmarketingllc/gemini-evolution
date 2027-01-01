@@ -16,7 +16,11 @@ export const metadata: Metadata = {
 }
 const personSchema = {
   '@context': 'https://schema.org', '@type': 'Person', '@id': 'https://www.thegeminievolution.com/#artist',
-  name: 'Drew Callison', alternateName: album.artist, image: 'https://www.thegeminievolution.com/images/drew-callison.jpg',
+  name: 'Drew Callison', alternateName: album.artist, image: [
+    'https://www.thegeminievolution.com/images/drew-callison.jpg',
+    { '@type': 'ImageObject', contentUrl: 'https://www.thegeminievolution.com/images/artist/drew-callison-beach-portrait-960.webp', name: 'Drew Callison personal beach portrait', width: 960, height: 720 },
+    { '@type': 'ImageObject', contentUrl: 'https://www.thegeminievolution.com/images/artist/drew-callison-auditorium-headset-960.webp', name: 'Drew Callison wearing a headset in an auditorium', width: 960, height: 720 },
+  ],
   url, homeLocation: { '@type': 'Place', name: 'Branson, Missouri' }, sameAs: Object.values(artistProfiles),
 }
 
@@ -26,6 +30,30 @@ const chapters = [
   { place: 'New York', subtitle: 'A different chapter', text: 'I spent four years in New York, another stretch of life that helped shape who I am.' },
   { place: 'Missouri Ozarks', subtitle: 'The place I call home', text: 'I eventually made my home in Branson, Missouri, in the Ozarks.' },
 ]
+
+const founderPhotos = {
+  beach: {
+    file: 'drew-callison-beach-portrait',
+    alt: 'Drew Callison smiling beside a beach with the sun reflecting across the water',
+    caption: 'A personal moment by the water.',
+  },
+  headset: {
+    file: 'drew-callison-auditorium-headset',
+    alt: 'Drew Callison wearing a headset in an auditorium with rows of empty seats',
+    caption: 'A personal photograph of Drew wearing a headset in an auditorium.',
+  },
+} as const
+
+function FounderStoryPhoto({photo}: {photo: keyof typeof founderPhotos}) {
+  const item = founderPhotos[photo]
+  const imagePath = '/images/artist/' + item.file
+  return <figure className="ge-founder-photo">
+    <picture><source type="image/webp" srcSet={imagePath + '-480.webp 480w, ' + imagePath + '-960.webp 960w'} sizes="(max-width: 639px) calc(100vw - 44px), (max-width: 900px) 80vw, 36vw" />
+      <img src={imagePath + '-960.webp'} width={960} height={720} loading="lazy" decoding="async" alt={item.alt} />
+    </picture>
+    <figcaption>{item.caption} <span>Personal photo</span></figcaption>
+  </figure>
+}
 
 export default function AboutPage() {
   return <div className="ge-experience ge-founder-story">
@@ -45,7 +73,7 @@ export default function AboutPage() {
       <ol className="ge-journey-grid">{chapters.map((chapter, i) => <li key={chapter.place}><span className="ge-journey-number" aria-hidden="true">0{i+1}</span><p className="ge-kicker">{chapter.subtitle}</p><h3>{chapter.place}</h3><p>{chapter.text}</p></li>)}</ol>
     </section>
     <div className="ge-long-story-wrap"><article className="ge-shell ge-long-story" id="my-story">
-      <header><p className="ge-kicker">My personal story</p><h2>A life of blessings and battles.</h2><p className="ge-lede">Life has been a gift, even in the chapters I wouldn't have chosen. I have been blessed with a home and a great family. I've also known loss, personal struggles and the pressures and challenges that come with business.</p></header>
+      <header><p className="ge-kicker">My personal story</p><h2>A life of blessings and battles.</h2><p className="ge-lede">Life has been a gift, even in the chapters I wouldn't have chosen. I have been blessed with a home and a great family. I've also known loss, personal struggles and the pressures and challenges that come with business.</p><FounderStoryPhoto photo="beach" /></header>
       <div className="ge-story-body">
         <p>My road began in California and took me to the Missouri Ozarks, back to Southern California for college, then through four years in New York, before I made Branson my home. Along the way, I've experienced moments of joy and success, and moments that left me wrestling with myself. Some of those struggles were the result of circumstances I couldn't control; others came from my own mistakes and choices.</p>
         <p>My personal journey has also included substance abuse and alcoholism. Those are difficult parts of my story, but they are part of it. They don't define the entirety of who I am, and I don't share them to draw attention to the struggle itself. I share them because life isn't always as polished as it looks from the outside, and I know I'm not the only person who has faced hard things.</p>
@@ -66,7 +94,7 @@ export default function AboutPage() {
       </div>
     </section>
     <div className="ge-long-story-wrap ge-founder-creative"><article className="ge-shell ge-long-story">
-      <header><p className="ge-kicker">The heart and the craft</p><h2>Turning experience into music.</h2><p className="ge-lede">The tools are part of the creative process. The inspiration, faith and personal experiences are what give the music its meaning.</p></header>
+      <header><p className="ge-kicker">The heart and the craft</p><h2>Turning experience into music.</h2><p className="ge-lede">The tools are part of the creative process. The inspiration, faith and personal experiences are what give the music its meaning.</p><FounderStoryPhoto photo="headset" /></header>
       <div className="ge-story-body">
         <p>I lead the writing and creative direction, drawing on my own experiences and faith. In my creative work I bring those ideas together using digital music software, applications and AI-assisted tools, shaping the songs into something I hope will connect with others.</p>
         <p>{productionDisclosure}</p>

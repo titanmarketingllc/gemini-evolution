@@ -164,3 +164,12 @@
 .ge-founder-album-action{justify-self:end}
 @media(max-width:900px){.ge-journey-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ge-founder-studio,.ge-founder-album{grid-template-columns:1fr}.ge-founder-album-action{justify-self:start}}
 @media(max-width:639px){.ge-founder-journey{padding-block:36px 8px}.ge-journey-grid{grid-template-columns:1fr;gap:10px;margin-top:20px}.ge-journey-grid li{padding:17px 18px}.ge-journey-number{font-size:1.5rem;margin-bottom:10px}.ge-journey-grid h3{font-size:1.45rem}.ge-founder-studio{padding-block:38px 10px;gap:23px}.ge-founder-studio img{aspect-ratio:350/190;object-position:60% 50%}.ge-founder-album{padding-block:40px 30px}.ge-founder-album-action,.ge-founder-album-action .ge-button{width:100%}.ge-founder-story .ge-about-values{padding-top:36px}}
+
+/* Real editorial photographs: authentic personal moments alongside the testimony. */
+.ge-founder-photo{margin:30px 0 0;max-width:100%;min-width:0}
+.ge-founder-photo picture{display:block;border-radius:5px;overflow:hidden;border:1px solid #8f6b4333;background:#e4ddd0;box-shadow:0 14px 32px #0d17221a}
+.ge-founder-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.ge-founder-photo figcaption{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:5px 10px;margin-top:10px;color:#394754;font-size:12px;line-height:1.45}
+.ge-founder-photo figcaption span{color:#825829;text-transform:uppercase;letter-spacing:.08em;font-weight:700;font-size:9px}
+@media(min-width:640px) and (max-width:900px){.ge-founder-photo{max-width:560px}}
+@media(max-width:639px){.ge-founder-photo{margin-top:22px}.ge-founder-photo figcaption{font-size:11px}}
