@@ -142,12 +142,14 @@ export function renderReleaseLlms(state = release) {
 
 > Gemini Evolution is Drew Callison’s faith-centered Christian and Gospel music project from Branson, Missouri, released through independent label Table Rock Studios.
 
-Gemini Evolution is a real, founder-led project, not affiliated with Google Gemini or other artists named "Gemini." Drew Callison wrote and produced the songs using digital studio tools, including AI-generated vocals and instrumentation.
+Gemini Evolution is a real, founder-led project, not affiliated with Google Gemini or other artists named "Gemini." Drew Callison shapes the writing and directs production using music software, apps and digital tools including AI. AI contributed to lyrics on all 15 tracks; the recordings use digitally generated vocals and instrumentation, not live performers. The project centers on God’s glory and grace, hope and encouragement, and the love of Jesus for all.
 
 - [Artist home](https://www.thegeminievolution.com/): Official Gemini Evolution website.
 - [About Drew Callison](https://www.thegeminievolution.com/about): The person behind Gemini Evolution.
 - [Made to Rise](https://www.thegeminievolution.com/releases/made-to-rise): ${state.llmsStatus} The original recording of “I’m Still Standing” opens the album.
 - [${state.llmsLinkText}](${state.href}): ${state.llmsLinkDetail}${fallback}${links ? '\n' + links : ''}
+- [Official Spotify artist profile](https://open.spotify.com/artist/0OeVlYRa59RUXZjwVVAkW2): Artist identity; check release state for playback.
+- [Facebook](https://facebook.com/thegeminievolution): Official artist page.
 - [Instagram](${madeToRise.instagram}): Official Gemini Evolution account.
 - [Table Rock Studios](${madeToRise.labelUrl}): The project's independent music label.
 `
