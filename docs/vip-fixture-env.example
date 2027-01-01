@@ -14,3 +14,6 @@ VIP_TEST_IDENTITIES=
 # Preview Next.js auth provider must target the SAME new isolated fixture database.
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
+
+# Optional fixture-only moderator emails, subset of VIP_TEST_IDENTITIES.
+VIP_FIXTURE_MODERATOR_IDENTITIES=
