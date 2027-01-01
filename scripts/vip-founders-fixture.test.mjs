@@ -1,10 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {parseFixtureFounder,fixtureLink,moderatorAllowed,canDisplayFounder,donationAccounting,APPROVED_ALBUM_PRICE_CENTS,BLOOM_GIVING_URL} from '../lib/vip/founder-core.ts'
+import {parseFixtureFounder,fixtureLink,moderatorAllowed,canDisplayFounder,donationAccounting,APPROVED_ALBUM_PRICE_CENTS,APPROVED_FOUNDERS_PRICE_CENTS,BLOOM_GIVING_URL} from '../lib/vip/founder-core.ts'
 
+import {STANDARD_PRICE_CENTS,FOUNDERS_PRICE_CENTS} from '../lib/vip/core.ts'
 const draft={displayName:'Fixture Founder 01',photoStyle:'sunrise',photoRights:true,linkKind:'charity',linkUrl:'https://example.invalid/charity',consent:true}
 test('ordinary album direction is 999 cents, not a live checkout or premium price',()=>{
  assert.equal(APPROVED_ALBUM_PRICE_CENTS,999)
+ assert.equal(APPROVED_FOUNDERS_PRICE_CENTS,2999)
+ assert.equal(APPROVED_ALBUM_PRICE_CENTS,STANDARD_PRICE_CENTS)
+ assert.equal(APPROVED_FOUNDERS_PRICE_CENTS,FOUNDERS_PRICE_CENTS)
  assert.equal(BLOOM_GIVING_URL,'https://bloomhere.churchcenter.com/giving')
 })
 test('only explicit synthetic recognition consent, photo permission, and optional safe link',()=>{

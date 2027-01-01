@@ -45,7 +45,7 @@ export async function POST(req:NextRequest) {
        const charge=payment.latest_charge
        if(payment.livemode || payment.status!=='succeeded' || payment.amount_received!==order.amount_cents ||
         payment.currency!==order.currency || payment.metadata?.vip_order_id!==order.id ||
-        payment.metadata?.vip_sku!==SKU || payment.metadata?.vip_manifest!==MANIFEST ||
+        payment.metadata?.vip_sku!==SKU || payment.metadata?.vip_manifest!==MANIFEST || payment.metadata?.vip_offer!==order.offer ||
         !charge || typeof charge==='string' || charge.refunded || charge.amount_refunded>0)
           return json({error:'Payment reconciliation pending.'},503)
      }
@@ -66,7 +66,7 @@ export async function POST(req:NextRequest) {
       if(!id || !UUID.test(id) || payment.livemode)return json({error:'Fixture refund mismatch.'},400)
       const order=await loadOrder(cfg,id)
       const current=payment.latest_charge
-      if(!order || !current || typeof current==='string' || current.id!==charge.id)
+      if(!order || payment.metadata?.vip_offer!==order.offer || !current || typeof current==='string' || current.id!==charge.id)
         return json({error:'Refund reconciliation pending.'},503)
       if(current.amount_refunded===0)return json({received:true})
       if(!current.refunded)return json({error:'Partial refund requires operator review.'},503)

@@ -11,10 +11,10 @@ export async function POST(req:NextRequest) {
     const user=await fixtureUser(cfg)
     if(!user || !user.email)return json({error:'Fixture sign-in required.'},401)
     const body=await readJson(req)
-    if(!body)return json({error:'Invalid request.'},400)
+    if(!body || (body.offer!=='standard'&&body.offer!=='founders'))return json({error:'Choose an album option.'},400)
     // Malformed codes still pass through the reservation rate limiter, without matching a valid hash.
     const codeHash=hashCode(body.code,cfg.codeHmacKey)??'invalid-format'
-    const result=await reserve(cfg,user.id,codeHash)
+    const result=await reserve(cfg,user.id,codeHash,body.offer)
     if(!result.ok || !result.order_id) return json({error:'Invitation is not available.'},result.limited?429:400)
     const order=await loadOrder(cfg,result.order_id,user.id)
     if(!order)return json({error:'Order unavailable.'},503)

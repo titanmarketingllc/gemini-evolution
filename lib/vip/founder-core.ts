@@ -1,6 +1,7 @@
 // Pure fixture controls. Never accept or display genuine founder personal data.
 import type { VipConfig } from './core'
 export const APPROVED_ALBUM_PRICE_CENTS = 999
+export const APPROVED_FOUNDERS_PRICE_CENTS = 2999
 export const BLOOM_GIVING_URL = 'https://bloomhere.churchcenter.com/giving'
 export const PHOTO_STYLES = ['none','sunrise','mountains','rose'] as const
 export type PhotoStyle = typeof PHOTO_STYLES[number]

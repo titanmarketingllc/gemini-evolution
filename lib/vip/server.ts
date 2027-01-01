@@ -5,7 +5,7 @@ import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { BUCKET, MANIFEST, OBJECT_KEY, SKU, getVipConfig, isFixtureIdentity, sameOrigin,
-  type ExpectedOrder, type SessionFacts, type VipConfig, type VipState } from './core'
+  type ExpectedOrder, type SessionFacts, type VipConfig, type VipState, type VipOffer } from './core'
 
 export type VipOrder = ExpectedOrder & { state: VipState; user_id:string; payment_intent_id:string|null; created_at:string }
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -42,31 +42,31 @@ export function db(cfg:VipConfig) {
 export function stripeClient(cfg:VipConfig) { return new Stripe(cfg.stripeKey) }
 export async function loadOrder(cfg:VipConfig,id:string,uid?:string):Promise<VipOrder|null> {
   if (!UUID.test(id)) return null
-  let q=db(cfg).from('vip_orders').select('id,user_id,kind,state,amount_cents,currency,sku,manifest_id,price_id,stripe_session_id,payment_intent_id,created_at').eq('id',id)
+  let q=db(cfg).from('vip_orders').select('id,user_id,kind,offer,state,amount_cents,currency,sku,manifest_id,price_id,stripe_session_id,payment_intent_id,created_at').eq('id',id)
   if(uid) q=q.eq('user_id',uid)
   const {data,error}=await q.maybeSingle()
   if(error) throw new Error('VIP order unavailable')
   return data as VipOrder|null
 }
 export function stateView(order:VipOrder|null) {
-  return order ? {orderId:order.id,state:order.state} : {state:'none'}
+  return order ? {orderId:order.id,state:order.state,offer:order.offer} : {state:'none'}
 }
 export async function latestOrder(cfg:VipConfig,uid:string):Promise<VipOrder|null> {
   const {data,error}=await db(cfg).from('vip_orders')
-    .select('id,user_id,kind,state,amount_cents,currency,sku,manifest_id,price_id,stripe_session_id,payment_intent_id,created_at')
+    .select('id,user_id,kind,offer,state,amount_cents,currency,sku,manifest_id,price_id,stripe_session_id,payment_intent_id,created_at')
     .eq('user_id',uid).eq('sku',SKU).order('created_at',{ascending:false}).limit(1).maybeSingle()
   if(error) throw new Error('VIP order unavailable')
   return data as VipOrder|null
 }
-export async function reserve(cfg:VipConfig,uid:string,codeHash:string):Promise<{ok:boolean;limited?:boolean;order_id?:string}> {
-  const {data,error}=await db(cfg).rpc('vip_reserve_fixture',{p_user:uid,p_code_hash:codeHash,p_amount:cfg.fixturePriceCents,p_price:cfg.fixturePriceId})
+export async function reserve(cfg:VipConfig,uid:string,codeHash:string,offer:VipOffer):Promise<{ok:boolean;limited?:boolean;order_id?:string}> {
+  const {data,error}=await db(cfg).rpc('vip_reserve_fixture',{p_user:uid,p_code_hash:codeHash,p_offer:offer,p_amount:offer==='founders'?cfg.fixtureFounderPriceCents:cfg.fixturePriceCents,p_price:offer==='founders'?cfg.fixtureFounderPriceId:cfg.fixturePriceId})
   if(error || !data || typeof data!=='object')throw new Error('VIP reservation unavailable')
   return data
 }
 export function toFacts(s:Stripe.Checkout.Session):SessionFacts {
   const item=s.line_items?.data?.[0]
   const intent=typeof s.payment_intent==='string' ? s.payment_intent : s.payment_intent?.id ?? null
-  return { id:s.id,orderId:s.metadata?.vip_order_id,sku:s.metadata?.vip_sku,manifest:s.metadata?.vip_manifest,
+  return { id:s.id,orderId:s.metadata?.vip_order_id,offer:s.metadata?.vip_offer,sku:s.metadata?.vip_sku,manifest:s.metadata?.vip_manifest,
     paymentStatus:s.payment_status,status:s.status,currency:s.currency,amount:s.amount_total,
     priceId:item?.price?.id,quantity:item?.quantity,lineCount:s.line_items?.has_more ? 2 : s.line_items?.data?.length??0,
     totalDiscount:s.total_details?.amount_discount??null,mode:s.mode,livemode:s.livemode,paymentIntentId:intent }
@@ -78,22 +78,24 @@ export async function checkout(cfg:VipConfig,order:VipOrder,userId:string,email:
   if(order.stripe_session_id){
     const existing=await stripe.checkout.sessions.retrieve(order.stripe_session_id)
     if (existing.livemode || !existing.id.startsWith('cs_test_') || existing.metadata?.vip_order_id!==order.id ||
-        existing.metadata?.vip_sku!==SKU || existing.metadata?.vip_manifest!==MANIFEST ||
+        existing.metadata?.vip_sku!==SKU || existing.metadata?.vip_manifest!==MANIFEST || existing.metadata?.vip_offer!==order.offer ||
         existing.amount_total!==order.amount_cents || existing.currency!==order.currency) throw new Error('VIP session mismatch')
     return existing.status==='open' && existing.url?.startsWith('https://checkout.stripe.com/') ? existing.url : null
   }
   // Always pinned server-side. Changing fixture configuration requires reconciliation of held orders.
-  if(order.amount_cents!==cfg.fixturePriceCents || order.price_id!==cfg.fixturePriceId)throw new Error('Fixture price changed')
-  const price=await stripe.prices.retrieve(cfg.fixturePriceId)
+  const expectedPrice=order.offer==='founders'?cfg.fixtureFounderPriceId:cfg.fixturePriceId
+  const expectedAmount=order.offer==='founders'?cfg.fixtureFounderPriceCents:cfg.fixturePriceCents
+  if(order.amount_cents!==expectedAmount || order.price_id!==expectedPrice)throw new Error('Fixture price changed')
+  const price=await stripe.prices.retrieve(expectedPrice)
   if(price.livemode || !price.active || price.type!=='one_time' || price.currency!=='usd' ||
-      price.unit_amount!==cfg.fixturePriceCents || price.metadata?.vip_sku!==SKU || price.metadata?.vip_manifest!==MANIFEST)
+      price.unit_amount!==expectedAmount || price.metadata?.vip_sku!==SKU || price.metadata?.vip_manifest!==MANIFEST || price.metadata?.vip_offer!==order.offer)
     throw new Error('Unverified fixture price')
   // Fixed parameters across concurrent calls; never release a hold merely on a clock.
   const expiresAt=Math.floor(new Date(order.created_at).getTime()/1000)+45*60
   if(expiresAt < Math.floor(Date.now()/1000)+31*60) return null
-  const metadata={vip_order_id:order.id,vip_sku:SKU,vip_manifest:MANIFEST}
+  const metadata={vip_order_id:order.id,vip_sku:SKU,vip_manifest:MANIFEST,vip_offer:order.offer}
   const session=await stripe.checkout.sessions.create({
-    mode:'payment', line_items:[{price:cfg.fixturePriceId,quantity:1}],payment_method_types:['card'],
+    mode:'payment', line_items:[{price:expectedPrice,quantity:1}],payment_method_types:['card'],
     customer_email:email,client_reference_id:order.id,metadata,payment_intent_data:{metadata},
     allow_promotion_codes:false,automatic_tax:{enabled:false},expires_at:expiresAt,
     success_url:cfg.siteOrigin+'/vip?return=checkout',cancel_url:cfg.siteOrigin+'/vip?return=cancel',

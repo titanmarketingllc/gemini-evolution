@@ -8,10 +8,10 @@ const base = { VIP_STAGE_ENABLED:'true',VIP_MODE:'synthetic_test',VERCEL_ENV:'pr
  VIP_SUPABASE_ANON_KEY:'synthetic-anon-placeholder',NEXT_PUBLIC_SUPABASE_ANON_KEY:'synthetic-anon-placeholder',
  VIP_SUPABASE_SERVICE_ROLE_KEY:'synthetic-role-placeholder',VIP_CODE_HMAC_KEY:'unit-test-not-a-secret-32-characters',
  VIP_STRIPE_TEST_KEY:'sk_test_fixture_placeholder',VIP_STRIPE_TEST_WEBHOOK_SECRET:'whsec_fixture_placeholder',
- VIP_FIXTURE_PRICE_ID:'price_fixture_placeholder',VIP_FIXTURE_PRICE_CENTS:'1234',VIP_FIXTURE_SITE_ORIGIN:'https://fixture.example.invalid',
+ VIP_FIXTURE_PRICE_ID:'price_fixture_placeholder',VIP_FIXTURE_PRICE_CENTS:'999',VIP_FIXTURE_FOUNDER_PRICE_ID:'price_founder_fixture_placeholder',VIP_FIXTURE_FOUNDER_PRICE_CENTS:'2999',VIP_FIXTURE_SITE_ORIGIN:'https://fixture.example.invalid',
  VIP_TEST_IDENTITIES:'fixture@example.invalid'}
-const o={id:'aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa',kind:'paid',amount_cents:1234,currency:'usd',sku:SKU,manifest_id:MANIFEST,stripe_session_id:'cs_test_fixture',price_id:'price_fixture_placeholder'}
-const s={id:'cs_test_fixture',orderId:o.id,sku:SKU,manifest:MANIFEST,paymentStatus:'paid',status:'complete',currency:'usd',amount:1234,
+const o={id:'aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa',kind:'paid',offer:'standard',amount_cents:999,currency:'usd',sku:SKU,manifest_id:MANIFEST,stripe_session_id:'cs_test_fixture',price_id:'price_fixture_placeholder'}
+const s={id:'cs_test_fixture',orderId:o.id,offer:'standard',sku:SKU,manifest:MANIFEST,paymentStatus:'paid',status:'complete',currency:'usd',amount:999,
  priceId:'price_fixture_placeholder',quantity:1,lineCount:1,totalDiscount:0,mode:'payment',livemode:false,paymentIntentId:'pi_fixture'}
 
 test('disabled absent flags and production cannot activate',()=>{
@@ -36,6 +36,8 @@ test('fixture config rejects actual artist domain, live key, nonisolated databas
   {VIP_TEST_IDENTITIES:'fixture@example.com'},
   {VIP_FIXTURE_PRICE_CENTS:'0'},
   {VIP_FIXTURE_PRICE_CENTS:'12.99'},
+  {VIP_FIXTURE_FOUNDER_PRICE_CENTS:'999'},
+  {VIP_FIXTURE_FOUNDER_PRICE_ID:'price_fixture_placeholder'},
   {VIP_STRIPE_TEST_WEBHOOK_SECRET:''},
  ]) assert.equal(getVipConfig({...base,...overrides}),null,JSON.stringify(Object.keys(overrides)))
  assert.equal(isFixtureIdentity('FIXTURE@example.invalid',cfg),true)
@@ -58,6 +60,8 @@ test('canonical HMAC rejects malformed codes and weak keys; raw code never store
 })
 test('retrieved session must match immutable order, SKU, manifest, one price, quantity, currency and exact cents',()=>{
  assert.equal(verifySession(s,o),true)
+ assert.equal(verifySession({...s,offer:'founders',amount:2999,priceId:'price_founder_fixture_placeholder'},{...o,offer:'founders',amount_cents:2999,price_id:'price_founder_fixture_placeholder'}),true)
+ assert.equal(verifySession({...s,offer:'founders'},o),false)
  assert.equal(verifySession(s,{...o,stripe_session_id:null}),true)
  for(const overrides of [{livemode:true},{id:'cs_live_fixture'},{orderId:'unrelated'},{sku:'other'},{manifest:'bad'},{amount:1},
  {currency:'eur'},{priceId:'price_other'},{quantity:2},{lineCount:2},{totalDiscount:50},{mode:'subscription'}])
@@ -118,6 +122,7 @@ test('static implementation contract: database and raw-signature boundaries pres
  assert.match(server,/idempotencyKey:'gemini-vip-fixture-order:'/)
  const checkout=readFileSync(new URL('../app/api/vip/checkout/route.ts',import.meta.url),'utf8')
  assert.match(checkout,/hashCode\(body\.code,cfg\.codeHmacKey\)/)
+ assert.match(checkout,/body\.offer/)
  assert.match(checkout,/const user=await fixtureUser\(cfg\)/)
  assert.doesNotMatch(checkout,/body\.(amount|price|userId|priceId)/)
 })

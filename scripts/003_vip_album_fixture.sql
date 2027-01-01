@@ -15,6 +15,7 @@ CREATE TABLE public.vip_orders (
  code_id uuid NOT NULL REFERENCES public.vip_codes(id),
  user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
  kind text NOT NULL CHECK(kind IN ('paid','comp')),
+ offer text NOT NULL DEFAULT 'standard' CHECK(offer IN ('standard','founders')),
  state text NOT NULL CHECK(state IN ('reserved','checkout_pending','awaiting_payment','paid','comped','failed','expired','refunded')),
  amount_cents integer NOT NULL CHECK(amount_cents BETWEEN 0 AND 999999),
  currency text NOT NULL DEFAULT 'usd' CHECK(currency='usd'),
@@ -25,7 +26,7 @@ CREATE TABLE public.vip_orders (
  payment_intent_id text UNIQUE,
  created_at timestamptz NOT NULL DEFAULT now(),
  updated_at timestamptz NOT NULL DEFAULT now(),
- CHECK((kind='paid' AND amount_cents>0 AND price_id IS NOT NULL) OR (kind='comp' AND amount_cents=0 AND price_id IS NULL))
+ CHECK((kind='paid' AND price_id IS NOT NULL AND ((offer='standard' AND amount_cents=999) OR (offer='founders' AND amount_cents=2999))) OR (kind='comp' AND offer='standard' AND amount_cents=0 AND price_id IS NULL))
 );
 CREATE UNIQUE INDEX vip_one_open_album_order_per_user ON public.vip_orders(user_id, sku)
  WHERE state IN ('reserved','checkout_pending','awaiting_payment','paid','comped','refunded');
@@ -71,28 +72,29 @@ REVOKE ALL ON SEQUENCE public.vip_attempts_id_seq FROM PUBLIC,anon,authenticated
 GRANT USAGE ON SEQUENCE public.vip_attempts_id_seq TO service_role;
 
 -- Atomic capacity with one non-failed order per verified listener. Rate-limited invalid attempts persist.
-CREATE FUNCTION public.vip_reserve_fixture(p_user uuid,p_code_hash text,p_amount integer,p_price text)
+CREATE FUNCTION public.vip_reserve_fixture(p_user uuid,p_code_hash text,p_amount integer,p_price text,p_offer text)
 RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,public AS $$
 DECLARE v_code public.vip_codes%ROWTYPE; v_order public.vip_orders%ROWTYPE; v_count integer;
 BEGIN
- IF p_user IS NULL OR p_amount IS NULL OR p_amount<1 OR p_amount>999999 OR p_price IS NULL OR p_price !~ '^price_[A-Za-z0-9_]+$' THEN RETURN jsonb_build_object('ok',false); END IF;
+ IF p_user IS NULL OR p_amount IS NULL OR p_offer IS NULL OR p_offer NOT IN ('standard','founders') OR
+ (p_offer='standard' AND p_amount<>999) OR (p_offer='founders' AND p_amount<>2999) OR p_price IS NULL OR p_price !~ '^price_[A-Za-z0-9_]+$' THEN RETURN jsonb_build_object('ok',false); END IF;
  PERFORM pg_advisory_xact_lock(hashtextextended(p_user::text,0));
  SELECT count(*) INTO v_count FROM public.vip_attempts WHERE user_id=p_user AND attempted_at>now()-interval '10 minutes';
  IF v_count>=10 THEN RETURN jsonb_build_object('ok',false,'limited',true); END IF;
  INSERT INTO public.vip_attempts(user_id) VALUES(p_user);
  SELECT * INTO v_code FROM public.vip_codes WHERE code_hash=p_code_hash FOR UPDATE;
- IF NOT FOUND OR NOT v_code.active OR v_code.expires_at<=now() THEN RETURN jsonb_build_object('ok',false); END IF;
+ IF NOT FOUND OR NOT v_code.active OR v_code.expires_at<=now() OR (v_code.kind='comp' AND p_offer='founders') THEN RETURN jsonb_build_object('ok',false); END IF;
  SELECT * INTO v_order FROM public.vip_orders WHERE user_id=p_user AND sku='made-to-rise-fixture' AND state IN ('reserved','checkout_pending','awaiting_payment','paid','comped','refunded');
  IF FOUND THEN
-   IF v_order.code_id<>v_code.id THEN RETURN jsonb_build_object('ok',false); END IF;
+   IF v_order.code_id<>v_code.id OR v_order.offer<>p_offer THEN RETURN jsonb_build_object('ok',false); END IF;
    RETURN jsonb_build_object('ok',true,'order_id',v_order.id,'state',v_order.state);
  END IF;
  -- Reservations count until verified failure or expiry; never release based solely
  -- on a clock, because a payment can be delayed or session attachment can fail.
  SELECT count(*) INTO v_count FROM public.vip_orders WHERE code_id=v_code.id AND state NOT IN ('expired','failed');
  IF v_count>=v_code.max_uses THEN RETURN jsonb_build_object('ok',false); END IF;
- INSERT INTO public.vip_orders(code_id,user_id,kind,state,amount_cents,sku,manifest_id,price_id)
- VALUES(v_code.id,p_user,v_code.kind,CASE WHEN v_code.kind='comp' THEN 'comped' ELSE 'reserved' END,
+ INSERT INTO public.vip_orders(code_id,user_id,kind,offer,state,amount_cents,sku,manifest_id,price_id)
+ VALUES(v_code.id,p_user,v_code.kind,p_offer,CASE WHEN v_code.kind='comp' THEN 'comped' ELSE 'reserved' END,
  CASE WHEN v_code.kind='comp' THEN 0 ELSE p_amount END,'made-to-rise-fixture','synthetic-fixture-v1',CASE WHEN v_code.kind='paid' THEN p_price ELSE NULL END)
  RETURNING * INTO v_order;
  IF v_code.kind='comp' THEN
@@ -176,8 +178,8 @@ BEGIN
 END;
 $$;
 
-REVOKE EXECUTE ON FUNCTION public.vip_reserve_fixture(uuid,text,integer,text),public.vip_attach_fixture_checkout(uuid,uuid,text),public.vip_apply_fixture_session(uuid,text,text,text,text,text,integer,text),public.vip_apply_fixture_refund(uuid,text,text,integer,text),public.vip_grant_fixture_download(uuid,uuid) FROM PUBLIC,anon,authenticated;
-GRANT EXECUTE ON FUNCTION public.vip_reserve_fixture(uuid,text,integer,text),public.vip_attach_fixture_checkout(uuid,uuid,text),public.vip_apply_fixture_session(uuid,text,text,text,text,text,integer,text),public.vip_apply_fixture_refund(uuid,text,text,integer,text),public.vip_grant_fixture_download(uuid,uuid) TO service_role;
+REVOKE EXECUTE ON FUNCTION public.vip_reserve_fixture(uuid,text,integer,text,text),public.vip_attach_fixture_checkout(uuid,uuid,text),public.vip_apply_fixture_session(uuid,text,text,text,text,text,integer,text),public.vip_apply_fixture_refund(uuid,text,text,integer,text),public.vip_grant_fixture_download(uuid,uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.vip_reserve_fixture(uuid,text,integer,text,text),public.vip_attach_fixture_checkout(uuid,uuid,text),public.vip_apply_fixture_session(uuid,text,text,text,text,text,integer,text),public.vip_apply_fixture_refund(uuid,text,text,integer,text),public.vip_grant_fixture_download(uuid,uuid) TO service_role;
 INSERT INTO storage.buckets(id,name,public,file_size_limit,allowed_mime_types) VALUES('vip-album-fixtures','vip-album-fixtures',false,1048576,ARRAY['application/zip']);
 CREATE POLICY vip_fixture_no_direct_access ON storage.objects AS RESTRICTIVE FOR ALL TO anon,authenticated USING(bucket_id<>'vip-album-fixtures') WITH CHECK(bucket_id<>'vip-album-fixtures');
 COMMIT;

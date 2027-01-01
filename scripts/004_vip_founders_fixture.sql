@@ -3,12 +3,14 @@
 BEGIN;
 CREATE TABLE public.vip_founder_memberships(
  user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
- origin text NOT NULL DEFAULT 'synthetic_founder_fixture' CHECK(origin='synthetic_founder_fixture'),
+ origin text NOT NULL DEFAULT 'synthetic_founder_fixture' CHECK(origin IN ('synthetic_founder_fixture','synthetic_founders_paid')),
+ order_id uuid UNIQUE REFERENCES public.vip_orders(id),
  active boolean NOT NULL DEFAULT true,
- granted_at timestamptz NOT NULL DEFAULT now()
+ granted_at timestamptz NOT NULL DEFAULT now(),
+ CHECK((origin='synthetic_founder_fixture' AND order_id IS NULL) OR (origin='synthetic_founders_paid' AND order_id IS NOT NULL))
 );
--- Membership is independently seeded by a fixture operator. Neither ordinary album
--- orders nor donations, including comp redemptions, automatically create membership.
+-- Membership is seeded by an independent fixture operator or a settled, verified Founder purchase.
+-- Ordinary album, comp, and donation never confer founding eligibility.
 CREATE TABLE public.vip_founder_profiles(
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
  user_id uuid UNIQUE NOT NULL REFERENCES public.vip_founder_memberships(user_id) ON DELETE CASCADE,
@@ -54,6 +56,27 @@ ALTER TABLE public.vip_founder_moderators ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.vip_donation_fixture_ledger ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.vip_founder_memberships,public.vip_founder_profiles,public.vip_founder_moderators,public.vip_donation_fixture_ledger FROM PUBLIC,anon,authenticated;
 GRANT SELECT,INSERT,UPDATE ON TABLE public.vip_founder_memberships,public.vip_founder_profiles,public.vip_founder_moderators,public.vip_donation_fixture_ledger TO service_role;
+
+-- Verified Stripe fulfillment transaction creates eligibility, not public opt-in.
+CREATE FUNCTION public.vip_founders_paid_sync_fixture()
+RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,public AS $$
+BEGIN
+ IF NEW.offer='founders' AND NEW.kind='paid' AND NEW.amount_cents=2999 THEN
+  IF NEW.state='paid' AND OLD.state<>'paid' THEN
+   INSERT INTO public.vip_founder_memberships(user_id,origin,order_id,active)
+   VALUES(NEW.user_id,'synthetic_founders_paid',NEW.id,true)
+   ON CONFLICT(user_id) DO UPDATE SET origin=excluded.origin,order_id=excluded.order_id,active=true;
+  ELSIF NEW.state='refunded' AND OLD.state='paid' THEN
+   UPDATE public.vip_founder_memberships SET active=false WHERE user_id=NEW.user_id AND order_id=NEW.id;
+  END IF;
+ END IF;
+ RETURN NEW;
+END;
+$$;
+CREATE TRIGGER vip_order_founder_membership_sync AFTER UPDATE OF state ON public.vip_orders
+FOR EACH ROW WHEN (OLD.state IS DISTINCT FROM NEW.state) EXECUTE FUNCTION public.vip_founders_paid_sync_fixture();
+REVOKE EXECUTE ON FUNCTION public.vip_founders_paid_sync_fixture() FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.vip_founders_paid_sync_fixture() TO service_role;
 
 -- Owner edit always removes previous listing from public wall pending new moderation.
 CREATE FUNCTION public.vip_founder_save_fixture(p_user uuid,p_name text,p_photo text,p_photo_rights boolean,p_link_kind text,p_link_url text,p_consent boolean)

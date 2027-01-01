@@ -8,7 +8,7 @@ import {PGlite} from '@electric-sql/pglite'
 const id=n=>'aaaaaaaa-aaaa-4aaa-aaaa-'+String(n).padStart(12,'0')
 const h=n=>String(n).repeat(64)
 const priceId='price_fixture_placeholder'
-const amount=1234
+const amount=999
 const migration=readFileSync(new URL('./003_vip_album_fixture.sql',import.meta.url),'utf8')
 test('actual disposable PostgreSQL fixture: atomic reservation, paid/comp, replay, refund, role and download boundaries',async()=>{
  const pg=new PGlite()
@@ -18,7 +18,7 @@ test('actual disposable PostgreSQL fixture: atomic reservation, paid/comp, repla
   for(let n=1;n<=10;n++)await pg.query('INSERT INTO auth.users(id) VALUES($1)',[id(n)])
   for(const [n,kind,active,expires,cap] of [[1,'paid',true,'2099-01-01',1],[2,'comp',true,'2099-01-01',1],[3,'paid',true,'2000-01-01',1],[4,'paid',false,'2099-01-01',1],[5,'paid',true,'2099-01-01',2]])await pg.query('INSERT INTO public.vip_codes(code_hash,source_label,kind,active,expires_at,max_uses) VALUES($1,$2,$3,$4,$5,$6)',[h(n),'fixture-only',kind,active,expires,cap])
   const scalar=async(sql,args=[])=>Object.values((await pg.query(sql,args)).rows[0])[0]
-  const reserve=(uid,hash)=>scalar('SELECT public.vip_reserve_fixture($1,$2,$3,$4)',[uid,hash,amount,priceId])
+  const reserve=(uid,hash)=>scalar('SELECT public.vip_reserve_fixture($1,$2,$3,$4,$5)',[uid,hash,amount,priceId,'standard'])
   let A=await reserve(id(1),h(1))
   assert.equal(A.ok,true);assert.equal(A.state,'reserved')
   assert.equal((await reserve(id(1),h(1))).order_id,A.order_id)
@@ -58,7 +58,7 @@ test('actual disposable PostgreSQL fixture: atomic reservation, paid/comp, repla
   assert.equal(await scalar('SELECT public FROM storage.buckets WHERE id=$1',['vip-album-fixtures']),false)
   await pg.exec("INSERT INTO storage.objects(bucket_id) VALUES('vip-album-fixtures'),('mock-public'); SET ROLE anon;")
   await assert.rejects(()=>pg.query('SELECT * FROM public.vip_orders'))
-  await assert.rejects(()=>pg.query('SELECT public.vip_reserve_fixture($1,$2,$3,$4)',[id(7),h(5),amount,priceId]))
+  await assert.rejects(()=>pg.query('SELECT public.vip_reserve_fixture($1,$2,$3,$4,$5)',[id(7),h(5),amount,priceId,'standard']))
   assert.equal(await scalar("SELECT count(*)::int FROM storage.objects WHERE bucket_id='vip-album-fixtures'"),0)
   assert.equal(await scalar("SELECT count(*)::int FROM storage.objects WHERE bucket_id='mock-public'"),1)
   await pg.exec('RESET ROLE')

@@ -2,6 +2,9 @@
 import { createHmac } from 'node:crypto'
 
 export type VipKind = 'paid' | 'comp'
+export type VipOffer = 'standard' | 'founders'
+export const STANDARD_PRICE_CENTS = 999
+export const FOUNDERS_PRICE_CENTS = 2999
 export type VipState = 'reserved' | 'checkout_pending' | 'awaiting_payment' | 'paid' | 'comped' | 'failed' | 'expired' | 'refunded'
 export type VipConfig = {
   siteOrigin: string
@@ -13,6 +16,8 @@ export type VipConfig = {
   codeHmacKey: string
   fixturePriceId: string
   fixturePriceCents: number
+  fixtureFounderPriceId: string
+  fixtureFounderPriceCents: number
   fixtureIdentities: ReadonlySet<string>
 }
 export const SKU = 'made-to-rise-fixture'
@@ -46,14 +51,18 @@ export function getVipConfig(e: Env): VipConfig | null {
       !/^whsec_[A-Za-z0-9_]+$/.test(e.VIP_STRIPE_TEST_WEBHOOK_SECRET ?? '') ||
       !e.VIP_CODE_HMAC_KEY || Buffer.byteLength(e.VIP_CODE_HMAC_KEY) < 32 ||
       !/^price_[A-Za-z0-9_]+$/.test(e.VIP_FIXTURE_PRICE_ID ?? '') ||
-      !/^[1-9]\d{1,5}$/.test(e.VIP_FIXTURE_PRICE_CENTS ?? '')) return null
+      !/^price_[A-Za-z0-9_]+$/.test(e.VIP_FIXTURE_FOUNDER_PRICE_ID ?? '') ||
+      e.VIP_FIXTURE_PRICE_ID === e.VIP_FIXTURE_FOUNDER_PRICE_ID ||
+      e.VIP_FIXTURE_PRICE_CENTS !== String(STANDARD_PRICE_CENTS) ||
+      e.VIP_FIXTURE_FOUNDER_PRICE_CENTS !== String(FOUNDERS_PRICE_CENTS)) return null
   const identities = (e.VIP_TEST_IDENTITIES ?? '').split(',').map(v => v.trim().toLowerCase()).filter(Boolean)
   if (!identities.length || identities.length > 30 || identities.some(v => !/^[a-z0-9._+-]+@example\.invalid$/.test(v))) return null
   return {
     siteOrigin: origin.origin, databaseUrl: db.origin, anonKey: e.VIP_SUPABASE_ANON_KEY,
     serviceKey: e.VIP_SUPABASE_SERVICE_ROLE_KEY, stripeKey: e.VIP_STRIPE_TEST_KEY!,
     webhookSecret: e.VIP_STRIPE_TEST_WEBHOOK_SECRET!, codeHmacKey: e.VIP_CODE_HMAC_KEY,
-    fixturePriceId: e.VIP_FIXTURE_PRICE_ID!, fixturePriceCents: Number(e.VIP_FIXTURE_PRICE_CENTS),
+    fixturePriceId: e.VIP_FIXTURE_PRICE_ID!, fixturePriceCents: STANDARD_PRICE_CENTS,
+    fixtureFounderPriceId: e.VIP_FIXTURE_FOUNDER_PRICE_ID!,fixtureFounderPriceCents:FOUNDERS_PRICE_CENTS,
     fixtureIdentities: new Set(identities),
   }
 }
@@ -76,6 +85,7 @@ export function isFixtureIdentity(email: unknown, cfg: Pick<VipConfig,'fixtureId
 export type SessionFacts = {
   id: string
   orderId: string | undefined
+  offer: string | undefined
   sku: string | undefined
   manifest: string | undefined
   paymentStatus: string
@@ -93,6 +103,7 @@ export type SessionFacts = {
 export type ExpectedOrder = {
   id: string
   kind: VipKind
+  offer: VipOffer
   amount_cents: number
   currency: string
   sku: string
@@ -101,10 +112,11 @@ export type ExpectedOrder = {
   price_id: string | null
 }
 export function verifySession(s:SessionFacts,o:ExpectedOrder): boolean {
-  return o.kind === 'paid' && o.amount_cents > 0 && o.currency === 'usd' &&
+  return o.kind === 'paid' && (o.offer==='standard' || o.offer==='founders') &&
+    o.amount_cents === (o.offer==='founders'?FOUNDERS_PRICE_CENTS:STANDARD_PRICE_CENTS) && o.currency === 'usd' &&
     o.sku === SKU && o.manifest_id === MANIFEST && s.id.startsWith('cs_test_') &&
     (!o.stripe_session_id || o.stripe_session_id === s.id) && s.orderId === o.id &&
-    s.sku === SKU && s.manifest === MANIFEST && s.mode === 'payment' && s.livemode === false &&
+    s.offer===o.offer && s.sku === SKU && s.manifest === MANIFEST && s.mode === 'payment' && s.livemode === false &&
     s.currency === o.currency && s.amount === o.amount_cents && s.lineCount === 1 &&
     s.quantity === 1 && !!o.price_id && s.priceId === o.price_id && s.totalDiscount === 0
 }

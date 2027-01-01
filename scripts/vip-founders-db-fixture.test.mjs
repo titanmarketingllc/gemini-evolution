@@ -4,17 +4,19 @@ import {readFileSync} from 'node:fs'
 import {PGlite} from '@electric-sql/pglite'
 const id=n=>'bbbbbbbb-bbbb-4bbb-bbbb-'+String(n).padStart(12,'0')
 const migration=readFileSync(new URL('./004_vip_founders_fixture.sql',import.meta.url),'utf8')
+const albumMigration=readFileSync(new URL('./003_vip_album_fixture.sql',import.meta.url),'utf8')
 test('isolated founder membership/consent/moderation/withdrawal and gross donation ledger',async()=>{
  const pg=new PGlite()
  try{
-  await pg.exec("CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS; CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY);")
+  await pg.exec("CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS; CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY); CREATE SCHEMA storage; CREATE TABLE storage.buckets(id text PRIMARY KEY,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]); CREATE TABLE storage.objects(bucket_id text); ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;")
+  await pg.exec(albumMigration)
   await pg.exec(migration)
   const scalar=async(sql,args=[])=>Object.values((await pg.query(sql,args)).rows[0])[0]
   const wall=async()=>(await pg.query('SELECT * FROM public.vip_founder_wall_fixture()')).rows
   const save=(user,name,photo,rights,kind,url,consent)=>scalar('SELECT public.vip_founder_save_fixture($1,$2,$3,$4,$5,$6,$7)',[user,name,photo,rights,kind,url,consent])
   const mod=(actor,item,approved)=>scalar('SELECT public.vip_founder_moderate_fixture($1,$2,$3,$4)',[actor,item.id,item.revision,approved])
   const profile=async(user)=>(await pg.query('SELECT id,updated_at::text AS revision,state,display_name,photo_style,link_url,consent_at FROM public.vip_founder_profiles WHERE user_id=$1',[user])).rows[0]
-  for(let n=1;n<=4;n++)await pg.query('INSERT INTO auth.users VALUES($1)',[id(n)])
+  for(let n=1;n<=7;n++)await pg.query('INSERT INTO auth.users VALUES($1)',[id(n)])
   await pg.query('INSERT INTO public.vip_founder_memberships(user_id) VALUES($1),($2)',[id(1),id(2)])
   await pg.query('INSERT INTO public.vip_founder_moderators(user_id) VALUES($1),($2)',[id(1),id(3)])
   assert.equal(await save(id(4),'Fixture Founder 04','none',false,null,null,true),'unavailable')
@@ -47,6 +49,27 @@ test('isolated founder membership/consent/moderation/withdrawal and gross donati
   let rows=(await pg.query('SELECT net_receipt_cents,studio_top_up_cents,remittance_target_cents FROM public.vip_donation_fixture_ledger ORDER BY simulated_event_id')).rows
   assert.deepEqual(rows,[{net_receipt_cents:null,studio_top_up_cents:null,remittance_target_cents:1000},{net_receipt_cents:941,studio_top_up_cents:59,remittance_target_cents:1000},{net_receipt_cents:-59,studio_top_up_cents:59,remittance_target_cents:0}])
   await assert.rejects(()=>pg.query("INSERT INTO public.vip_donation_fixture_ledger(simulated_event_id,gross_cents) VALUES('fixture-ledger-0002',1000)"))
+  // Both paid paths have one album entitlement; only verified $29.99 order confers founding eligibility (not listing).
+  let h='a'.repeat(64)
+  await pg.query("INSERT INTO public.vip_codes(code_hash,source_label,kind,active,expires_at,max_uses) VALUES($1,'fixture-only','paid',true,'2099-01-01',5)",[h])
+  const reserve=(uid,offer,amount,price)=>scalar('SELECT public.vip_reserve_fixture($1,$2,$3,$4,$5)',[uid,h,amount,price,offer])
+  assert.equal((await reserve(id(7),'founders',999,'price_founder')).ok,false)
+  const standard=await reserve(id(5),'standard',999,'price_standard')
+  assert.equal(standard.state,'reserved')
+  assert.equal((await reserve(id(5),'founders',2999,'price_founder')).ok,false)
+  const founders=await reserve(id(6),'founders',2999,'price_founder')
+  assert.equal(founders.state,'reserved')
+  const settle=(order,session,event,amount,intent)=>scalar('SELECT public.vip_apply_fixture_session($1,$2,$3,$4,$5,$6,$7,$8)',[order,session,event,'fixture.checkout','paid',intent,amount,'usd'])
+  assert.equal(await settle(standard.order_id,'cs_test_standard','evt_fixture_standard',999,'pi_standard'),'paid')
+  assert.equal(await scalar('SELECT count(*)::int FROM vip_founder_memberships WHERE user_id=$1',[id(5)]),0)
+  assert.equal(await settle(founders.order_id,'cs_test_founders','evt_fixture_founders',2999,'pi_founders'),'paid')
+  assert.equal(await settle(founders.order_id,'cs_test_founders','evt_fixture_founders',2999,'pi_founders'),'duplicate')
+  assert.equal(await scalar('SELECT count(*)::int FROM vip_founder_memberships WHERE user_id=$1 AND active',[id(6)]),1)
+  assert.equal(await scalar('SELECT count(*)::int FROM vip_entitlements WHERE order_id=$1',[founders.order_id]),1)
+  assert.equal(await scalar('SELECT count(*)::int FROM vip_founder_profiles WHERE user_id=$1',[id(6)]),0)
+  assert.equal(await scalar('SELECT public.vip_apply_fixture_refund($1,$2,$3,$4,$5)',[founders.order_id,'evt_founder_refund','pi_founders',2999,'usd']),'refunded')
+  assert.equal(await scalar('SELECT active FROM vip_founder_memberships WHERE user_id=$1',[id(6)]),false)
+  assert.equal(await scalar('SELECT active FROM vip_entitlements WHERE order_id=$1',[founders.order_id]),false)
   await pg.exec('SET ROLE anon')
   await assert.rejects(()=>pg.query('SELECT * FROM public.vip_founder_profiles'))
   await assert.rejects(()=>pg.query('SELECT * FROM public.vip_founder_wall_fixture()'))
