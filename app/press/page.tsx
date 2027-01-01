@@ -10,7 +10,7 @@ const title = 'Press & Media | Gemini Evolution'
 const url = 'https://www.thegeminievolution.com/press'
 const description = 'Official artist bio, press photos, album information and a preview of Made to Rise by Gemini Evolution, the faith-centered music project of Drew Callison.'
 const shareImage = 'https://www.thegeminievolution.com/images/releases/made-to-rise-share.jpg'
-const studioContact = 'mailto:hello@tablerockstudios.com'
+const studioContact = 'mailto:Drew@tablerockstudios.com'
 export const metadata: Metadata = {
   title, description, alternates: { canonical: url },
   openGraph: { title, description, url, type: 'website', images: [{url: shareImage, width: 1200, height: 630, alt: 'Gemini Evolution Made to Rise album artwork'}] },
