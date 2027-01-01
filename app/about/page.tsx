@@ -37,6 +37,11 @@ const founderPhotos = {
     alt: 'Drew Callison smiling beside a beach with the sun reflecting across the water',
     caption: 'A personal moment by the water.',
   },
+  family: {
+    file: 'drew-callison-family-on-water',
+    alt: 'Drew Callison and family sitting together on a boat on the water',
+    caption: 'A day on the water with family.',
+  },
   headset: {
     file: 'drew-callison-auditorium-headset',
     alt: 'Drew Callison wearing a headset in an auditorium with rows of empty seats',
@@ -48,7 +53,7 @@ function FounderStoryPhoto({photo}: {photo: keyof typeof founderPhotos}) {
   const item = founderPhotos[photo]
   const imagePath = '/images/artist/' + item.file
   return <figure className="ge-founder-photo">
-    <picture><source type="image/webp" srcSet={imagePath + '-480.webp 480w, ' + imagePath + '-960.webp 960w'} sizes="(max-width: 639px) calc(100vw - 44px), (max-width: 900px) 80vw, 36vw" />
+    <picture><source type="image/webp" srcSet={imagePath + '-480.webp 480w, ' + imagePath + '-960.webp 960w'} sizes={photo === "family" ? "(max-width: 639px) calc(100vw - 44px), (max-width: 900px) 80vw, 54vw" : "(max-width: 639px) calc(100vw - 44px), (max-width: 900px) 80vw, 36vw"} />
       <img src={imagePath + '-960.webp'} width={960} height={720} loading="lazy" decoding="async" alt={item.alt} />
     </picture>
     <figcaption>{item.caption} <span>Personal photo</span></figcaption>
@@ -71,6 +76,10 @@ export default function AboutPage() {
     <section className="ge-shell ge-founder-journey" aria-labelledby="journey-title">
       <p className="ge-kicker">Four chapters · One evolving life</p><h2 id="journey-title">The road to the Ozarks.</h2>
       <ol className="ge-journey-grid">{chapters.map((chapter, i) => <li key={chapter.place}><span className="ge-journey-number" aria-hidden="true">0{i+1}</span><p className="ge-kicker">{chapter.subtitle}</p><h3>{chapter.place}</h3><p>{chapter.text}</p></li>)}</ol>
+      <div className="ge-founder-family">
+        <div><p className="ge-kicker">Family &amp; gratitude</p><h2>Time together.</h2></div>
+        <FounderStoryPhoto photo="family" />
+      </div>
     </section>
     <div className="ge-long-story-wrap"><article className="ge-shell ge-long-story" id="my-story">
       <header><p className="ge-kicker">My personal story</p><h2>A life of blessings and battles.</h2><p className="ge-lede">Life has been a gift, even in the chapters I wouldn't have chosen. I have been blessed with a home and a great family. I've also known loss, personal struggles and the pressures and challenges that come with business.</p><FounderStoryPhoto photo="beach" /></header>
