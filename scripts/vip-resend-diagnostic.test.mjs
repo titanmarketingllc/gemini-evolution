@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {authorizeResendDiagnostic,sendFixedPreviewTest,RESEND_TEST_MESSAGE,RESEND_TEST_IDEMPOTENCY_KEY} from '../lib/vip/resend-test-core.ts'
+import {authorizeResendDiagnostic,isResendDiagnosticArmed,sendFixedPreviewTest,RESEND_TEST_MESSAGE,RESEND_TEST_IDEMPOTENCY_KEY} from '../lib/vip/resend-test-core.ts'
 const now=Date.parse('2027-01-01T03:00:00Z'),host='preview-placeholder.vercel.app',origin='https://'+host,token='synthetic-placeholder-32-bytes-not-real',sha='a'.repeat(40)
 const e={VERCEL_ENV:'preview',VERCEL_GIT_COMMIT_REF:'launch/vip-album-fixture-dec31',VERCEL_GIT_COMMIT_SHA:sha,VERCEL_URL:host,
  RESEND_TEST_ENABLED:'true',RESEND_TEST_COMMIT_SHA:sha,RESEND_TEST_EXPIRES_AT:new Date(now+30*60*1000).toISOString(),
@@ -41,3 +41,5 @@ test('only empty POST with token and exact origin, no public config or caller me
  assert.match(route,/req\.text\(\)!==''/)
  assert.doesNotMatch(route,/NEXT_PUBLIC_RESEND|req\.json\(/)
 })
+
+test('manual page armed state requires preview and same pinned controls, no token or send on render',()=>{assert.equal(isResendDiagnosticArmed(e,now),true);assert.equal(isResendDiagnosticArmed({...e,VERCEL_ENV:'production'},now),false);assert.equal(isResendDiagnosticArmed({...e,RESEND_TEST_TOKEN:''},now),false);const page=readFileSync(new URL('../app/vip/resend-diagnostic/page.tsx',import.meta.url),'utf8');assert.match(page,/notFound\(\)/);assert.doesNotMatch(page,/sendFixedPreviewTest|RESEND_API_KEY|RESEND_TEST_TOKEN/);const ui=readFileSync(new URL('../app/vip/resend-diagnostic/resend-diagnostic-form.tsx',import.meta.url),'utf8');assert.match(ui,/setAttempted\(true\)/);assert.match(ui,/setToken\(''\)/);assert.doesNotMatch(ui,/useEffect|body:|https:\/\/api\.resend/);})

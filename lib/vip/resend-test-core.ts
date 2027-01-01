@@ -16,16 +16,19 @@ function sameToken(received:string|null,expected:string):boolean{
  const a=Buffer.from(received),b=Buffer.from(expected)
  return a.length===b.length&&timingSafeEqual(a,b)
 }
-export function authorizeResendDiagnostic(e:Env,origin:string|null,requestOrigin:string,token:string|null,now=Date.now()):boolean{
+export function isResendDiagnosticArmed(e:Env,now=Date.now()):boolean{
  if(e.VERCEL_ENV!=='preview'||e.VERCEL_GIT_COMMIT_REF!==REQUIRED_BRANCH||e.RESEND_TEST_ENABLED!=='true')return false
  if(!/^[a-f0-9]{40}$/.test(e.RESEND_TEST_COMMIT_SHA??'')||e.VERCEL_GIT_COMMIT_SHA!==e.RESEND_TEST_COMMIT_SHA)return false
  if(!e.VERCEL_URL||!/^[a-z0-9][a-z0-9-]+\.vercel\.app$/.test(e.VERCEL_URL))return false
- const allowedOrigin='https://'+e.VERCEL_URL
- if(origin!==allowedOrigin||requestOrigin!==allowedOrigin)return false
  const expiry=Date.parse(e.RESEND_TEST_EXPIRES_AT??'')
  if(!Number.isFinite(expiry)||expiry<=now||expiry-now>60*60*1000)return false
  if(!e.RESEND_API_KEY||!/^re_[A-Za-z0-9_]+$/.test(e.RESEND_API_KEY))return false
- return sameToken(token,e.RESEND_TEST_TOKEN??'')
+ return typeof e.RESEND_TEST_TOKEN==='string'&&Buffer.byteLength(e.RESEND_TEST_TOKEN)>=32&&Buffer.byteLength(e.RESEND_TEST_TOKEN)<=256
+}
+export function authorizeResendDiagnostic(e:Env,origin:string|null,requestOrigin:string,token:string|null,now=Date.now()):boolean{
+ if(!isResendDiagnosticArmed(e,now))return false
+ const allowedOrigin='https://'+e.VERCEL_URL
+ return origin===allowedOrigin&&requestOrigin===allowedOrigin&&sameToken(token,e.RESEND_TEST_TOKEN??'')
 }
 export async function sendFixedPreviewTest(key:string,transport:typeof fetch):Promise<{ok:true;messageId:string}|{ok:false;kind:'rejected'|'unknown'}>{
  try{
